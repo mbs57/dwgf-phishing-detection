@@ -16,3 +16,4 @@ manuscript/latex/*.pdf
 !manuscript/latex/test-curves.pdf
 !manuscript/latex/shap-waterfall-d4v.pdf
 !manuscript/latex/shap-beeswarm-d1u.pdf
+!manuscript/latex/pipeline.pdf

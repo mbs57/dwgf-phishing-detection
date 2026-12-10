@@ -1,0 +1,94 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\setmainfont{Arial}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds}
+\definecolor{cData}{HTML}{1F4FD8}
+\definecolor{cPre}{HTML}{1E8C3A}
+\definecolor{cPart}{HTML}{3A4A6B}
+\definecolor{cModel}{HTML}{0E7C86}
+\definecolor{cSel}{HTML}{1B2A80}
+\definecolor{cFuse}{HTML}{A0105A}
+\definecolor{cBER}{HTML}{C62828}
+\definecolor{cEval}{HTML}{6A1B9A}
+\definecolor{cDep}{HTML}{D2691E}
+\begin{document}
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw=#1, line width=1.3pt, rounded corners=5pt, fill=#1!6, align=center,
+              text width=3.75cm, minimum height=1.75cm, inner sep=4pt},
+  wide/.style={box=#1, text width=8.35cm},
+  part/.style={draw=cPart, line width=1.1pt, rounded corners=4pt, fill=cPart!10, align=center,
+               text width=3.75cm, minimum height=1.05cm, inner sep=3pt},
+  arr/.style={-{Stealth[length=7pt,width=6pt]}, line width=1.1pt, draw=black!75},
+  darr/.style={arr, dashed},
+  lab/.style={font=\footnotesize\itshape, text=black!70, fill=white, inner sep=1.5pt},
+  ttl/.style={font=\bfseries}
+]
+% column centres
+\def\ca{2.2} \def\cb{6.8} \def\cc{11.4} \def\cd{16.0}
+
+% ---------------- Row A: data, preprocessing, split ----------------
+\node[box=cData] (data) at (\ca,0) {{\bfseries Data acquisition}\\[2pt]
+  D1\_U: UCI, 30 predictors\\ D2\_M1: Tan, 48\\ D3\_M2: Vrban\v{c}i\v{c} full, 111};
+\node[wide=cPre] (pre) at ({(\cb+\cc)/2},0) {{\bfseries Preprocessing}\\[2pt]
+  numeric coding, phishing labelled 1\\ identical feature vectors grouped\\
+  columns constant in training removed\\ observed class ratio kept (no resampling)};
+\node[box=cPart] (split) at (\cd,0) {{\bfseries Grouped stratified split}\\[2pt]
+  identical vectors never cross partitions (seed 347)};
+\draw[arr] (data) -- (pre);
+\draw[arr] (pre) -- (split);
+
+% ---------------- Row B: partitions ----------------
+\node[part] (tr) at (\ca,-2.75) {{\bfseries Training} ($\approx$60\%)};
+\node[part] (se) at (\cb,-2.75) {{\bfseries Selection} ($\approx$10\%)};
+\node[part] (ca) at (\cc,-2.75) {{\bfseries Calibration} ($\approx$10\%)};
+\node[part, draw=cEval, fill=cEval!8] (te) at (\cd,-2.75) {{\bfseries Test} ($\approx$20\%, held out)};
+\coordinate (bus) at (0,-1.6);
+\draw[line width=1.1pt, draw=black!75] (split.south) -- (\cd,-1.6) -- (\ca,-1.6);
+\foreach \n/\x in {tr/\ca, se/\cb, ca/\cc, te/\cd} \draw[arr] (\x,-1.6) -- (\n.north);
+
+% ---------------- Row C: models, configuration selection, DWGF ----------------
+\node[box=cModel] (base) at (\ca,-5.15) {{\bfseries Base classifiers}\\[2pt]
+  RF, XGBoost, LightGBM on all varying predictors\\{\footnotesize baselines: CatBoost, MLP, TabNet, CNN--LSTM}};
+\node[box=cSel] (cfg) at (\cb,-5.15) {{\bfseries Configuration selection}\\[2pt]
+  two candidates per family; lowest selection log loss};
+\node[box=cFuse] (dwgf) at (\cc,-5.15) {{\bfseries DWGF weights}\\[2pt]
+  $\min\ \mathrm{LogLoss} + \lambda\lVert w-u\rVert^2$\\ $w_j\ge 0.05,\ \sum_j w_j = 1$\\ SLSQP, analytic gradient};
+\draw[arr] (tr) -- (base);
+\draw[arr] (base) -- (cfg);
+\draw[arr] (se) -- (cfg);
+\draw[arr] (cfg) -- node[lab, above=1pt] {$p_{ij}$} (dwgf);
+\draw[arr] (ca) -- (dwgf);
+
+% ---------------- Row D: BER branch, threshold, evaluation ----------------
+\node[box=cBER] (ber) at (\ca,-8.0) {{\bfseries BER feature selection}\\[2pt]
+  training rows only: shadow-feature test, ElasticNet, RFECV; keep if $\ge$\,2 of 3 votes};
+\node[box=cBER, fill=cBER!3] (refit) at (\cb,-8.0) {{\bfseries Reduced-feature branch}\\[2pt]
+  tuned configurations refitted on retained predictors; weights and $\tau$ relearned};
+\node[box=cFuse] (thr) at (\cc,-8.0) {{\bfseries Decision threshold}\\[2pt]
+  $\tau^\ast$ maximises calibration accuracy on 0.20--0.80};
+\node[box=cEval] (eval) at (\cd,-8.0) {{\bfseries Held-out evaluation}\\[2pt]
+  frozen models, $w^\ast$, $\tau^\ast$: accuracy, precision, recall, F1, ROC/PR\\ grouped paired tests (Holm), bootstrap CIs};
+% training -> BER (around the base-classifier box)
+\draw[arr] (tr.west) -- ++(-0.45,0) |- (ber.west);
+\draw[arr] (ber) -- (refit);
+\draw[darr] (refit.east) -- (thr.west);
+\draw[arr] (dwgf) -- (thr);
+\draw[arr] (thr) -- (eval);
+\draw[arr] (te) -- node[lab, fill=white, align=center, pos=.5] {used only\\for evaluation} (eval);
+
+% ---------------- Row E: deployment ----------------
+\node[wide=cDep] (dep) at ({(\ca+\cb)/2},-10.95) {{\bfseries Deployment-aligned DWGF}\\[2pt]
+  same pipeline on the 24 UCI predictors that the URL extractor also measures\\
+  weights 0.050 / 0.719 / 0.231, cutoff 0.53};
+\node[box=cData] (d4v) at (\cc,-10.95) {{\bfseries D4\_V external test}\\[2pt]
+  1,000 contemporary URLs; label-free risk-direction alignment};
+\node[box=cDep] (app) at (\cd,-10.95) {{\bfseries Streamlit application}\\[2pt]
+  live feature extraction, exact SHAP waterfall of the fused probability, PDF report};
+\draw[darr] (thr.south) -- ++(0,-0.75) -| node[lab, pos=.25, above=1pt] {same procedure} (dep.north);
+\draw[arr] (dep) -- (d4v);
+\draw[arr] (d4v) -- (app);
+\end{tikzpicture}
+\end{document}
