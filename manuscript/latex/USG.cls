@@ -1357,7 +1357,7 @@ Volume\ \@jvol, Article ID\ \@artid, \thepage~pages\par%
         \fontsize{7}{8}\selectfont%
          {\it \@journal}, \@copyyear;v\@volume:\@FirstPg--\@LastPg%
 		 \\[-20pt]
-		 \href{https://doi.org/\thearticledoi}{https://doi.org/\thearticledoi}
+		 \ifdefined\thearticledoi\href{https://doi.org/\thearticledoi}{https://doi.org/\thearticledoi}\fi
         \hfill%
         %wileyonlinelibrary.com/journal/%
         %\hfill%
