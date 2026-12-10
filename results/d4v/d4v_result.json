@@ -175,6 +175,13 @@
   "roc_auc": 0.9834076000530082,
   "pred_phishing_rate": 0.42269439421338156
  },
+ "uci_test_24pred_overlap": {
+  "test_rows": 2212,
+  "match_train": 684,
+  "match_train_selection_calibration": 826,
+  "acc_matching_train": 0.9152046783625731,
+  "acc_not_matching": 0.944371727748691
+ },
  "d4v_risk": {
   "accuracy": 0.78,
   "precision": 0.9761904761904762,
@@ -208,5 +215,18 @@
   "value": -1,
   "accuracy": 0.867
  },
- "d4v_duplicate_vectors": 676
+ "d4v_duplicates_extractor_24": 676,
+ "d4v_duplicates_aligned_inputs": 753,
+ "d4v_distinct_aligned_inputs": 247,
+ "d4v_url_form": {
+  "legit_nonroot": 0,
+  "phishing_nonroot": 303,
+  "rule_nonroot_is_phishing_accuracy": 0.803
+ },
+ "d4v_risk_confusion": {
+  "TP": 287,
+  "FN": 213,
+  "FP": 7,
+  "TN": 493
+ }
 }

@@ -117,6 +117,14 @@ with threadpool_limits(limits=JOBS):
     pc = P(xx[ca]); w = dwgf(pc, y[ca]); cut = cutoff(pc @ w, y[ca])
     res["weights"] = np.round(w, 3).tolist(); res["cutoff"] = float(cut)
     s = P(xx[te]) @ w; res["uci_test"] = metrics(y[te], (s >= cut).astype(int), s)
+    # The partitions group identical 30-predictor vectors; count exact overlaps of the 24-predictor inputs
+    key = pd.Series([tuple(r) for r in x.to_numpy()])
+    seen = key[te].isin(set(key[tr])).to_numpy()
+    seen_dev = key[te].isin(set(key[np.concatenate([tr, se, ca])])).to_numpy()
+    ok_te = (s >= cut).astype(int) == y[te]
+    res["uci_test_24pred_overlap"] = {"test_rows": int(len(te)), "match_train": int(seen.sum()),
+                                      "match_train_selection_calibration": int(seen_dev.sum()),
+                                      "acc_matching_train": float(ok_te[seen].mean()), "acc_not_matching": float(ok_te[~seen].mean())}
     t0 = time.perf_counter();
     for m, X in X4.items():
         s4 = P(X[FEATS].to_numpy(float)) @ w; p4 = (s4 >= cut).astype(int)
@@ -128,6 +136,19 @@ with threadpool_limits(limits=JOBS):
     best1 = max(((c, v, max(((d4[c] == v) == (y4 == 1)).mean(), ((d4[c] != v) == (y4 == 1)).mean()))
                  for c in MAP for v in d4[c].unique()), key=lambda t: t[2])
     res["best_single_feature_rule_on_d4v"] = {"feature": best1[0], "value": int(best1[1]), "accuracy": float(best1[2])}
-    res["d4v_duplicate_vectors"] = int(d4[list(MAP)].duplicated().sum())
+    # duplicates in the 24 extractor columns (before alignment) and in the aligned model inputs
+    res["d4v_duplicates_extractor_24"] = int(d4[list(MAP)].duplicated().sum())
+    res["d4v_duplicates_aligned_inputs"] = int(X4["risk"][FEATS].duplicated().sum())
+    res["d4v_distinct_aligned_inputs"] = int(len(X4["risk"][FEATS].drop_duplicates()))
+    # URL form: legitimate URLs are home pages; count phishing URLs with a non-root path or query
+    def nonroot(u):
+        q = urlparse(u if "://" in u else "//" + u)
+        return (q.path not in ("", "/")) or bool(q.query)
+    nr = d4.URL.map(nonroot).to_numpy()
+    res["d4v_url_form"] = {"legit_nonroot": int(nr[y4 == 0].sum()), "phishing_nonroot": int(nr[y4 == 1].sum()),
+                           "rule_nonroot_is_phishing_accuracy": float((nr.astype(int) == y4).mean())}
+    p4r = pd.read_csv(OUT / "d4v_predictions_risk.csv")
+    res["d4v_risk_confusion"] = {"TP": int(((p4r.pred == 1) & (p4r.label == 1)).sum()), "FN": int(((p4r.pred == 0) & (p4r.label == 1)).sum()),
+                                 "FP": int(((p4r.pred == 1) & (p4r.label == 0)).sum()), "TN": int(((p4r.pred == 0) & (p4r.label == 0)).sum())}
 print(json.dumps(res, indent=1, default=float))
 json.dump(res, open(OUT / "d4v_result.json", "w"), indent=1, default=float)
