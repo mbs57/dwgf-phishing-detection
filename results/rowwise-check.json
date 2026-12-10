@@ -1,0 +1,27 @@
+{
+ "split_sizes": [
+  7738,
+  1658,
+  1659
+ ],
+ "test_rows_repeating_a_training_vector": 1031,
+ "weights_rf_xgb_lgbm": [
+  0.112,
+  0.339,
+  0.549
+ ],
+ "cutoff": 0.47,
+ "dwgf_correct_all": 1617,
+ "dwgf_acc_all": 0.9746835443037974,
+ "dwgf_correct_repeated": 1012,
+ "dwgf_acc_repeated": 0.9815712900096993,
+ "dwgf_correct_new": 605,
+ "dwgf_acc_new": 0.9633757961783439,
+ "lookup_acc_repeated": 0.9786614936954413,
+ "single_model_acc": {
+  "Random forest": 0.9752863170584689,
+  "XGBoost": 0.9770946353224834,
+  "LightGBM": 0.9734779987944545,
+  "Equal weights": 0.974080771549126
+ }
+}

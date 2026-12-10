@@ -1,0 +1,900 @@
+%% Wiley USG template (OD layout, Nov 2026). Compile with XeLaTeX:
+%%   xelatex main && bibtex main && xelatex main && xelatex main
+%% The ASNA option selects numbered [1] citations. The class then requests
+%% wileyNJD-Chicago.bst, which in this distribution drops URLs of web sources
+%% and duplicates commas in author lists; that request is captured here and
+%% replaced by the standard numbered unsrtnat style below.
+\makeatletter
+\let\WileyKeptBibliographystyle\bibliographystyle
+\def\bibliographystyle#1{\gdef\WileyRequestedBibstyle{#1}}
+\makeatother
+\documentclass[ASNA]{USG}
+\let\bibliographystyle\WileyKeptBibliographystyle
+\bibliographystyle{unsrtnat}
+
+%% USG.cls omits the address separator only after affiliation 4 (hard-coded);
+%% use the actual number of \address entries instead.
+\makeatletter
+\renewcommand{\@@address}[2][]{\def\temp{#1}%
+\g@addto@macro\jmkaddress{\hsize=\textwidth%
+\def\baselinestretch{1}%
+\stepcounter{affn}%
+\xdef\@currentlabel{\theaffn}%
+\jmkLabel{#1}%
+\addressfont\ifx#1\empty\else\@hangfrom{\textsuperscript{\smash{\theaffn}}}%
+\fi%
+#2\hphantom{1}%
+\ifnum\value{affn}=\addcount\else\hskip-3\@p@t\authorsep\fi%
+}}%
+\makeatother
+
+\usepackage{anyfontsize}
+\usepackage{array}
+\usepackage{placeins}
+\usepackage{amsmath,amsfonts}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{lineno}
+
+%% Heading on its own line, text starting on the next line
+\newcommand{\runhead}[1]{\par\addvspace{4pt}\noindent\textbf{#1}\par\noindent\ignorespaces}
+
+\graphicspath{{./}{./images/}}
+
+\articletype{RESEARCH ARTICLE}
+
+\journal{Applied Computational Intelligence and Soft Computing}
+\volume{0}
+\copyyear{2026}
+\startpage{1}
+\articledoi{10.1155/0000}
+\received{Added at production}
+\revised{Added at production}
+\accepted{Added at production}
+
+\begin{document}
+
+\title{An Adaptive Framework Integrating Gradient Optimized Ensemble Model and Hybrid Feature Selection for Real-Time Phishing Detection with Explainable Predictions}
+
+\author[1]{Mrinal Basak Shuvo}
+\author[1]{Sadia Islam Neela}
+\author[1]{Arjon Talukder}
+\author[1]{Prakriti Paramarthi Roy}
+\author[1]{Md. Delowar Hossain}
+\author[1]{Md. Arshad Ali}
+\author[2]{Tangina Sultana}
+
+\authormark{SHUVO \textsc{et al.}}
+\titlemark{Gradient-Optimized Ensemble and Hybrid Feature Selection for Phishing Detection}
+
+\address[1]{\orgdiv{Department of Computer Science and Engineering, }\orgname{Hajee Mohammad Danesh Science and Technology University, }\orgaddress{\state{Dinajpur 5200, }\country{Bangladesh}}}
+
+\address[2]{\orgdiv{Department of Electronics and Communication Engineering, }\orgname{Hajee Mohammad Danesh Science and Technology University, }\orgaddress{\state{Dinajpur 5200, }\country{Bangladesh}}}
+
+\corres{Tangina Sultana (\email{tangina@hstu.ac.bd})}
+
+\fundingInfo{This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.}
+
+\keywords{phishing detection | ensemble learning | gradient-based weight optimization | hybrid feature selection | explainable AI | URL classification}
+
+\abstract[ABSTRACT]{Phishing attacks remain a persistent cybersecurity threat in which fraudulent URLs deceive users into disclosing sensitive credentials and financial information. We evaluate Dynamic Weighted Gradient Fusion (DWGF), a regularized probability mixture of random forest, XGBoost, and LightGBM, on three public phishing benchmarks. Identical raw feature vectors are assigned to the same partition. Base model configurations are selected on a separate partition, fusion weights and decision thresholds are fitted on calibration data, and accuracy is measured on held-out test rows. The constrained weight optimizer converges in 8--13 iterations across the three benchmarks. DWGF achieves test accuracies of 94.26\%, 98.50\%, and 97.31\% on UCI, Tan, and Vrban\v{c}i\v{c} full, respectively. The corresponding accuracies for a threshold-tuned equal-weight ensemble are 94.12\%, 98.50\%, and 97.31\%. Grouped paired tests identify no statistically significant accuracy advantage for learned weighting over the tuned equal-weight ensemble. The results establish numerical convergence for the fitted objective and quantify the limited change in test accuracy from learning the weights on these retrospective splits. Refitting the base models on the predictors retained by the hybrid feature selector changed test accuracy by $+0.14$, $+0.05$, and $-0.06$ percentage points. On D4\_V, 1,000 contemporary URLs collected independently of the benchmarks, a DWGF trained on the 24 UCI predictors that the deployment extractor shares with UCI reached 78.00\% accuracy (precision 97.62\%, recall 57.40\%, ROC AUC 0.962) after a feature alignment that uses no D4\_V labels. Exact SHAP attributions of the fused probability trace most missed phishing URLs to a single UCI encoding artefact. Scoring one URL took a median of 25.0 ms and explaining it 74.6 ms on a laptop CPU.}
+
+\abbr{AP, average precision; BER, Boruta-style shadow-feature, ElasticNet and RFECV selection; DWGF, Dynamic Weighted Gradient Fusion; RFECV, recursive feature elimination with cross-validation; ROC, receiver operating characteristic; SHAP, SHapley Additive exPlanations; SLSQP, sequential least-squares programming.}
+
+\maketitle
+
+\linenumbers
+
+\section{Introduction}\label{sec1}
+
+The growing dependence on online platforms has made the Internet central to modern life, enabling financial transactions, real-time communication, and instant access to information. This reliance has simultaneously amplified cyber threats, with phishing emerging as one of the most prevalent and damaging forms of online fraud. Phishing websites closely replicate legitimate services to extract sensitive user data, such as credentials, payment details, and personal identifiers, causing significant financial and reputational harm to individuals, businesses, and institutions alike~\cite{aagit2025phishingstats,sangfor2025phishing}. Traditional defenses such as blacklist databases and rule-based heuristics have become increasingly ineffective, as they depend on reactive, pattern-based updates that fail to keep pace with rapidly evolving attacks~\cite{timus2025phishing}. Machine learning (ML) has emerged as a more adaptive alternative, offering scalable detection by leveraging URL-based and behavioral features~\cite{checkpoint2025phishing}.
+
+The threat landscape has intensified as phishing campaigns have moved beyond simple imitations of login pages. Cloud-hosted services and the use of generated content complicate the task of recognising a fraudulent site from its appearance alone~\cite{hoxhunt2024phishingtrends,cox2025biggestphishing}. A detector can draw on several kinds of evidence, including the structure of the URL, properties of the domain and links in the page. For someone deciding whether to trust a particular URL, it also matters which of those observations contributed to the warning.
+
+Despite ML's promise, benchmark accuracy alone does not guarantee deployment readiness. Three questions motivate this work. First, when several tree classifiers assign a probability to the same URL, does estimating their relative weights improve the final phishing decision? An equal-weight average provides a direct comparison because it uses exactly the same classifier outputs. Second, can an end user inspect the evidence behind a particular decision? A per-URL explanation in the application addresses a different need from a dataset-wide ranking of features. Third, can features extracted from a contemporary URL be given the same interpretation as the features used for training? For example, reversing the encoding of a suspicious attribute changes the input to the classifier even if the column names agree.
+
+We address these questions through a two-component pipeline: BER for hybrid feature selection, which combines a Boruta-style shadow-feature screen, ElasticNet and RFECV, and Dynamic Weighted Gradient Fusion (DWGF) for adaptive, gradient-based ensemble fusion, designed for both strong benchmark performance and practical deployability. The primary experiment evaluates DWGF on all predictors that vary in training. A separate experiment measures how its test results change when the base models are refitted on a subset chosen by the hybrid selector. For the deployment component, we document how the application obtains features and presents a decision to the user, and examine the alignment needed to evaluate it on an independently collected set of URLs.
+
+To this end, this work makes the following contributions:
+\begin{itemize}
+\item A gradient-based ensemble fusion method, DWGF, is introduced that learns combination weights for Random Forest, XGBoost and LightGBM by constrained minimisation of a regularised log loss, solved with SLSQP and an analytic gradient, together with co-optimised decision thresholding on calibration data. The optimiser converges in 8--13 iterations on all three benchmarks, DWGF reaches held-out accuracies of 94.26\%, 98.50\% and 97.31\%, and matched comparisons with a threshold-tuned equal-weight ensemble quantify how much of this performance comes from learning the weights.
+\item A balanced, contemporary validation set of 1,000 URLs (500 phishing and 500 legitimate), collected independently of all benchmark sources, is curated, evaluated and publicly deposited on Mendeley Data~\cite{d4v2025}. A label-free alignment maps the deployment extractor's coding to the UCI coding, and a deployment-aligned DWGF trained only on UCI reaches 78.00\% accuracy with 97.62\% precision and a ROC AUC of 0.962, an external estimate of practical deployability that prior work on these benchmarks does not report.
+\item The complete pipeline is deployed as a publicly accessible Streamlit application at \url{https://phishing-app.streamlit.app/}, providing real-time URL classification, per-URL SHAP waterfall explanations of the fused DWGF probability and downloadable PDF reports, so that explainability is integrated into live deployment rather than limited to post-hoc analysis. Scoring and explaining an extracted URL takes about 0.1 s, and the exact attributions also locate the main source of missed phishing URLs on D4\_V.\footnote{Experiment code and results: \url{https://github.com/mbs57/dwgf-phishing-detection}. Application code: \url{https://github.com/mbs57/Phishing}.}
+\item A hybrid feature selection strategy, BER, is proposed that combines a Boruta-style shadow-feature test, ElasticNet and RFECV through a two-of-three vote under grouped cross-validation on training data only, applied to datasets spanning 30 to 111 predictors. It halves the largest feature set while changing held-out accuracy by at most 0.14 percentage points.
+\item The hyperparameters of each base classifier are selected on a separate model-selection partition before ensemble integration, and the pipeline is benchmarked against four standalone tree models, three deep learning baselines (MLP, TabNet and CNN--LSTM) and an equal-weight ensemble on matched test records, with repeated feature vectors kept together for partitioning and statistical inference. DWGF exceeds the strongest neural baseline by 0.95 to 1.44 percentage points on every dataset.
+\end{itemize}
+
+The paper is organized as follows. Section~\ref{rwork} reviews related work in phishing detection. Section~\ref{method} details the proposed pipeline, including dataset description, BER feature selection, and the DWGF ensemble. Section~\ref{Exsetup} describes the experimental setup and evaluation protocols. Section~\ref{result} presents classification results, convergence analysis, statistical validation, the external D4\_V evaluation, explanations and the deployed application. Section~\ref{dis} discusses the comparison with prior work and acknowledges the limitations of the proposed approach. Section~\ref{conclusion} concludes with directions for future research.
+
+\section{Related Work}\label{rwork}
+Phishing detection via machine learning has matured substantially over the past decade, with research broadly organized around three themes: feature selection strategies, ensemble learning approaches, and hybrid or deployment-oriented frameworks. This section synthesizes progress and persistent gaps across each theme.
+
+\runhead{Feature Selection}
+A consistent finding across the literature is that feature selection can improve both accuracy and computational efficiency, yet most existing approaches rely on a single selection strategy. Filter-based methods such as Information Gain~\cite{aljammal2023multiple} and InfoGainAttributeEval~\cite{alazaidah2024website} are computationally inexpensive but static: they cannot adapt to the distributional shift introduced by evolving phishing tactics. Wrapper and embedded approaches address this partially. Bhowmik et al.~\cite{bhowmik2022empirical} combined a two-phase wrapper-filter strategy with XGBoost, achieving 96.08\% on D3\_M2, and ElasticNet-style regularization has been applied to reduce feature redundancy in high-dimensional URL datasets~\cite{nayak2025enhancing}, but individual strategies may still leave complementary signal unused. More recently, Fajar et al.~\cite{fajar2024enhancing} applied Recursive Feature Elimination across datasets spanning UCI, Kaggle, and Mendeley sources, identifying \texttt{length\_url}, \texttt{time\_domain\_activation}, and \texttt{Page\_rank} as consistently top-ranked phishing indicators, with SHAP employed to validate feature contributions; however, their reliance on a single elimination strategy leaves the complementary signal of wrapper and embedded criteria unexploited. Shafin~\cite{shafin2025explainable} proposed the SLA-FS framework combining SHAP-based global feature ranking with aggregated LIME local validation, achieving 97.41\% with Random Forest on a Mendeley web phishing dataset; however, this XAI-driven selection operates independently of wrapper or recursive elimination criteria, and no gradient-based ensemble fusion is performed. Alsuqayh et al.~\cite{alsuqayh2025phishing} proposed a framework architecture for hybrid feature engineering combining URL-based and content-based features with SHAP-based interpretation, arguing that integrating diverse feature domains can capture a more comprehensive set of phishing indicators; however, this work remains at the design stage without empirical validation, leaving the performance gains of hybrid fusion over single-domain selection unquantified. Across these works, wrapper, embedded, and recursive criteria are rarely combined in a single voting rule and examined on datasets of varying dimensionality (30 to 111 predictors), which motivates the hybrid voting sensitivity analysis in this work.
+
+\runhead{Ensemble Learning}
+Ensemble methods dominate the recent performance landscape. Voting ensembles~\cite{basit2020ensemble}, stacking with neural meta-learners~\cite{newaz2024sophisticated}, and boosting variants~\cite{adeyemo2021logistic} have collectively reported accuracies in the 97--98\% range on the UCI and Mendeley benchmark datasets. Notably, Newaz et al.~\cite{newaz2024sophisticated} combined RFECV-based feature selection with an MLP meta-learner and reported 97.49\%, 98.23\%, and 97.48\% on D1\_U, D2\_M1, and D3\_M2 respectively, while Ramaiah et al.~\cite{ramaiah2024enhanced} reported 97.7\% and 97.5\% on the same two Mendeley datasets using SMOTE-balanced stacking. Genetic algorithm-based optimization of LightGBM, RF, and XGBoost combinations~\cite{alsarem2021stacking} achieved up to 98.58\% on D2\_M1, with learned combination weights reported to outperform fixed voting under that study's protocol. Ovi et al.~\cite{zhang2024phishllm} proposed PhishGuard, a multi-layered stacking ensemble combining Random Forest, Gradient Boosting, CatBoost, and XGBoost with SelectKBest and RFECV feature selection, reporting 97.29\% on D1\_U and 99.05\% on D2\_M1; however, their stacking weights are determined by classifier ranking rather than continuous optimization, and no decision threshold tuning is performed. Most recently, Uddin et al.~\cite{uddin2025explainable} evaluated XGBoost, LightGBM, and Gradient Boosting combined with SHAP-based interpretability on a Kaggle phishing dataset, with XGBoost achieving 97.78\%; while this represents strong boosting-based performance with post-hoc explanation, the ensemble weights remain fixed and no validation on independently collected real-world URLs is reported. Across these approaches, ensemble weights are not estimated by continuous, gradient-based minimization of a probabilistic loss, and the decision threshold is not re-selected for the fitted mixture. Weight learning in prior work is either static (fixed by cross-validation performance) or discrete (genetic search). Whether continuous weight estimation improves on a simple average of the same classifiers therefore remains an open empirical question.
+
+\runhead{Hybrid and Deployment-Oriented Frameworks}
+Several recent studies have combined multiple strategies with practical deployment goals. Abdul Samad et al.~\cite{samad2023finetuned} integrated SMOTE balancing, GridSearchCV tuning, and SelectKBest selection with Gradient Boosting, achieving 98.27\% on Mendeley. Al-Sarem et al.~\cite{alsarem2021stacking} further refined this direction by applying GA-based hyperparameter tuning to an RF, XGBoost, and GB ensemble with an SVM meta-classifier, reaching 98.58\% on D2\_M1. Onih~\cite{onih2024phishing} deployed a GridSearchCV-tuned RF achieving 99.78\% as a Django web application, demonstrating that deployment-oriented evaluation is feasible. Shuvo et al.~\cite{shuvo2025phishing} introduced a preliminary version of this framework combining BREN-FS feature selection and a gradient-based ensemble (GUWE) on a single benchmark dataset (D3\_M2); the present work extends this foundation to three benchmarks with separate weight fitting and threshold selection, deep learning baselines and grouped evaluation. CNN-based deep learning~\cite{almujahid2024comparative} has achieved 99\% on benchmark datasets, illustrating strong representational capacity, though at the cost of interpretability and the requirement for architecture search and GPU-dependent training. Prasad and Chandra~\cite{prasad2024phiusiil} introduced the PhiUSIIL dataset comprising 235{,}795 URLs constructed from PhishTank, OpenPhish, and Open PageRank sources, alongside an incremental learning framework achieving 99.24--99.79\%, demonstrating that deployment-oriented phishing detection benefits substantially from diverse data collection and adaptive retraining mechanisms. Across these works, a consistent limitation is the absence of real-time explainability: predictions are not accompanied by feature-level explanations accessible to end users, and no study validates performance on a contemporary real-world dataset collected independently of the benchmark sources. Furthermore, while Uddin et al.~\cite{uddin2025explainable} and Fajar et al.~\cite{fajar2024enhancing} each incorporate SHAP at the analysis stage, and Alsuqayh et al.~\cite{alsuqayh2025phishing} propose its integration into hybrid feature engineering, none deploy explanation within a publicly accessible real-time pipeline alongside live URL classification. The present study addresses the external-validation gap only partly: Section~\ref{subsec:d4v} scores a UCI-trained model on the independently collected D4\_V collection after a label-free feature alignment, and the transfer is incomplete.
+
+\runhead{Positioning the Proposed Work}
+The literature collectively leaves three gaps that motivate the present framework. First, the choice of URL features affects both the information available to a classifier and the measurements that an application must obtain. Recent single-method strategies~\cite{fajar2024enhancing,shafin2025explainable} and the design-stage hybrid proposal of Alsuqayh et al.~\cite{alsuqayh2025phishing} do not combine wrapper, embedded and recursive criteria in a single vote examined across datasets of different dimensionality. We therefore compare full and reduced predictor sets, keeping the split and the base learner configurations fixed when refitting on the subset chosen by the hybrid vote.
+
+Second, ensemble weight optimisation in prior phishing work is either static or discrete. The PhishGuard stacking approach~\cite{zhang2024phishllm} ranks its classifiers, and the genetically optimised ensemble~\cite{alsarem2021stacking} searches a discrete space; their reported accuracies describe complete systems evaluated under their respective protocols. Our question is narrower. Starting with three fitted classifiers, how much does a mixture fitted by constrained, gradient-based minimisation of the log loss improve on their arithmetic mean if both methods may tune their decision threshold? The fixed- and tuned-threshold ablation addresses that question directly, and paired test predictions show which decisions change.
+
+Third, real-world deployability is rarely validated. Benchmark accuracy and performance on contemporary phishing URLs can differ substantially, yet this gap is seldom quantified against independently collected, publicly deposited data~\cite{prasad2024phiusiil}. The SHAP analyses discussed above~\cite{uddin2025explainable,fajar2024enhancing} also stop at the analysis stage rather than explaining each live decision. An attribute must have the same meaning in the extractor and in the training data before an external score, or its explanation, can be interpreted. We therefore describe the Streamlit workflow, align the D4\_V schema to the training coding without using its labels, and explain the fused probability of each submitted URL. Table~\ref{tab:comparison} summarises the methodologies, reported performance and limitations of the principal prior studies.
+
+
+\begin{table}[!htbp]
+\centering
+\caption{Analysis of prior research work.\label{tab:comparison}}
+\footnotesize
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{p{1.0cm}>{\raggedright\arraybackslash}p{4.7cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{6.2cm}}
+\toprule
+\textbf{Ref.} & \textbf{Best methodology} & \textbf{Performance (accuracy)} & \textbf{Limitation} \\
+\midrule
+\cite{bhowmik2022empirical} & XGBoost with hybrid feature selection & 96.08\% (D3\_M2) & Missing real-time detection challenges \\
+\cite{rachmani2023phishing} & DT with Sequential Feature Selection & 98.96\%, 93.67\% (new dataset) & The model will degrade on new datasets \\
+\cite{onih2024phishing} & RFC with manual and automated feature selection & 99.78\% & Potentially limiting effectiveness against emerging threats \\
+\cite{samad2023finetuned} & Fine-tuned GB + SMOTE + GridSearch + SelectKBest & 98.27\% & Limited exploration of ensemble methods \\
+\cite{almujahid2024comparative} & CNN model with feature engineering, SMOTE, and hyperparameter tuning & 99\% on both datasets & Limited exploration of deep learning; lack of model interpretability \\
+\cite{basit2020ensemble} & (ANN+KNN+DT) ensemble with RFC & 97.33\% & No feature reduction; limited evaluation scope \\
+\cite{zamir2020phishing} & Stacking (RF + NN + Bagging) & 97.40\% & Lack of feature extraction \\
+\cite{adeyemo2021logistic} & Ensemble of Logistic Model Trees (LMT), ABLMT & 97.42\% & Handling of class imbalance; absence of statistical significance testing \\
+\cite{ramaiah2024enhanced} & Ensemble stacking model (DT, RF, BC with DT-RFECV) & 97.7\% (D2\_M1), 97.5\% (D3\_M2) & High computational cost due to DT-RFECV \\
+\cite{sarasjati2022comparative} & Leveraging heuristic-based URL classification & 97.50\% & Generalizability across diverse phishing attack types not fully explored \\
+\cite{subasi2020adaboost} & AdaBoost with SVM & 97.61\% & High computational complexity of SVM \\
+\cite{alazaidah2024website} & RandomForest + InfoGainAttributeEval & 96.58\% (UCI) & Limited to WEKA classifiers; no ensemble optimization or deployment \\
+\cite{newaz2024sophisticated} & Stacking + RFECV + MLP meta-learner & 97.49\% (UCI), 98.23\% (D2\_M1) & No adaptive weight tuning during ensemble fusion \\
+\cite{aljammal2023multiple} & Information Gain + RF & 98\% (D2\_M1), 93.66\% (D1\_U) & Static filter-based selection; no adaptive or hybrid strategy \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Methodology}\label{method}
+
+This section describes the proposed pipeline for phishing website detection, covering dataset descriptions, preprocessing, the BER hybrid feature selector, base classifiers, and the DWGF ensemble. The URL feature extraction module supporting real-time deployment is also described.
+
+\subsection{Dataset Overview}
+Three benchmark datasets are used for training and evaluation. Dataset D1\_U, obtained from the UCI Machine Learning Repository, contains 11,055 records (6,157 legitimate and 4,898 phishing) described by 30 URL-structural, domain and page predictors, each coded with two or three levels~\cite{mohammad2012phishing}. Its source label $-1$ denotes phishing. Dataset D2\_M1, sourced from Mendeley Data, contains 10,000 balanced records (5,000 per class) from Tan with 48 predictor columns derived from URL structure and webpage content~\cite{tan2018phishing}. Dataset D3\_M2 is the full variant of the widely used Vrban\v{c}i\v{c} collection, with 88,647 records (58,000 legitimate and 30,647 phishing) and 111 predictors spanning URL-level, domain-level and network-based attributes~\cite{vrbancic2020dataset}; the 58,645-record small variant is fully contained in it by feature vector and label. Table~\ref{tab:dataset_info} summarises the three benchmarks alongside the external validation collection described below, and Table~\ref{tab:dataset_summary} gives example predictors from each benchmark source file.
+
+\begin{table}[!htbp]
+\centering
+\caption{Summary of datasets used for training, evaluation, and external validation.\label{tab:dataset_info}}
+\begin{tabular}{lcccl}
+\toprule
+\textbf{Dataset} & \textbf{Records} & \textbf{Features} & \textbf{Legit / Phishing} & \textbf{Source} \\
+\midrule
+D1\_U & 11,055 & 30  & 6,157 / 4,898  & \href{https://archive.ics.uci.edu/dataset/327/phishing+websites}{UCI Repository} \\
+D2\_M1 & 10,000 & 48  & 5,000 / 5,000  & \href{https://data.mendeley.com/datasets/h3cgnj8hft/1}{Mendeley Data} \\
+D3\_M2 & 88,647 & 111 & 58,000 / 30,647 & \href{https://data.mendeley.com/datasets/72ptz43s9v/1}{Mendeley Data} \\
+D4\_V  & 1,000  & 27  & 500 / 500      & \href{https://data.mendeley.com/datasets/2ctjcnm9kn/2}{Mendeley Data} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Examples of predictors as recorded in the benchmark source files. Targets are excluded.\label{tab:dataset_summary}}
+\begin{tabular}{lrl}
+\toprule
+\textbf{Dataset} & \textbf{Predictors} & \textbf{Examples} \\
+\midrule
+D1\_U & 30 & URL\_Length, SSLfinal\_State, web\_traffic \\
+D2\_M1 & 48 & NumDots, SubdomainLevel, PathLevel \\
+D3\_M2 & 111 & qty\_dot\_url, length\_url, ttl\_hostname \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Real-World Validation Dataset (D4\_V)}
+D4\_V is a balanced collection of 1,000 URLs (500 phishing and 500 legitimate) compiled to assess transfer beyond static benchmarks~\cite{d4v2025}. Phishing URLs were drawn from PhishTank during a July 2025 collection window,\footnote{Legitimate URLs are sourced from the Tranco top-sites list, which is continuously maintained; the July 2025 date refers specifically to the PhishTank collection window.} and legitimate URLs were drawn from the Tranco top-sites list. Its legitimate URLs are therefore home pages, whereas its phishing URLs are reported landing pages. Features were extracted with the application's extraction module (Section~\ref{sec:realtime}), which records 27 attributes per URL, and the collection is publicly available on Mendeley Data to support independent verification. It was gathered within free-tier API rate limits during a single collection window, so it serves as an external check of transfer rather than as a comprehensive real-world benchmark. Section~\ref{subsec:d4v} describes the feature alignment and the external evaluation.
+
+\subsection{Proposed Framework Architecture}
+
+The pipeline integrates five sequential stages: (i) data acquisition and preprocessing, which groups identical predictor vectors and removes constant columns; (ii) grouped partitioning into training, selection, calibration and test records; (iii) base classifier fitting with configuration selection on held-out log loss; (iv) DWGF fusion, which fits the mixture weights and the decision threshold on calibration rows; and (v) evaluation on the held-out test rows, followed by deployment in the Streamlit application with per-URL SHAP explanations. BER feature selection forms a parallel branch that repeats stages (iii) and (iv) on a training-selected subset; the primary DWGF uses all predictors that vary in training. The complete architecture is illustrated in Figure~\ref{fig:1}, and the deployed application is described in Section~\ref{sec:realtime}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.84\textwidth]{pipeline.png}
+\caption{End-to-end pipeline showing data acquisition, preprocessing, grouped partitioning, BER hybrid feature selection, base classifier fitting and configuration selection, DWGF fusion, evaluation and Streamlit deployment. The primary DWGF uses all predictors that vary in training; the feature-selection branch refits the classifiers and the fusion on the retained subset. Standardisation applies only to the neural baselines.\label{fig:1}}
+\end{figure}
+
+\subsection{Data Preprocessing}
+
+Raw URL datasets present three common data-quality issues: repeated feature vectors, uninformative columns and class imbalance. These are addressed before feature selection and model fitting.
+
+Identical raw predictor vectors were grouped before partitioning, and rows with conflicting labels were retained in the same group, so that no predictor pattern appears on both sides of a split. The three input matrices contained only finite numeric values, so no imputation was required. Columns constant in the training partition carry no discriminative information and were removed, leaving 30, 47 and 98 predictors for D1\_U, D2\_M1 and D3\_M2, respectively.
+
+No synthetic resampling such as SMOTE, Tomek links or ADASYN is applied; training uses the observed class proportions. Resampling would change the class prior seen by the fitted mixture, and the decision threshold selected on calibration rows already adapts the operating point to the class balance. Tree-based models use the coded predictors directly. Neural-network inputs were standardised with training means and standard deviations.
+
+\subsection{Feature Selection}
+\label{sec:ber}
+
+The BER selector combines three complementary strategies, a Boruta-style shadow-feature wrapper, ElasticNet and RFECV, via weighted voting. Each method operates independently on training rows and contributes a binary selection vector over the $p$ predictors. The vectors are fused by weighted summation, and only features that exceed a combined score threshold are retained. The primary DWGF uses the full training feature set, and BER is evaluated as a sensitivity analysis (Section~\ref{subsubsec:ber_ablation}).
+
+\noindent\textbf{Shadow-feature wrapper.} In each of $R=16$ repetitions, a random forest (32 trees, maximum depth 5, balanced class weights) is fitted to the real predictors together with independently permuted shadow copies. Let $I_f^{(r)}$ be the importance of feature $f$ and $I^{\mathrm{sh},(r)}_{\max}$ the largest shadow importance in repetition $r$. The number of wins
+\begin{equation}
+h_f=\sum_{r=1}^{R}\mathbb{I}\bigl[I_f^{(r)}>I^{\mathrm{sh},(r)}_{\max}\bigr]
+\end{equation}
+is compared with a binomial null under which a feature beats the best shadow with probability $1/2$. Feature $f$ receives a vote when $\Pr[\mathrm{Bin}(R,1/2)\geq h_f]<0.05/p$, a Bonferroni-adjusted one-sided test. The votes form $\mathbf{B}=[b_1,\dots,b_p]$ and the set $F_B$, with weight $w_B = 1/3$. This implements a shadow-feature screen in place of BorutaPy.
+
+\noindent\textbf{ElasticNet (embedded).} ElasticNet combines L1 and L2 regularisation for high-dimensional data with multicollinearity:
+\begin{equation}
+\min_{\boldsymbol{\beta}} \left\{
+\frac{1}{2N} \sum_{i=1}^{N} (y_i - \mathbf{x}_i^\top \boldsymbol{\beta})^2
++ \lambda \!\left( \alpha \sum_{f=1}^{p} |\beta_f|
++ \frac{1-\alpha}{2} \sum_{f=1}^{p} \beta_f^2 \right)
+\right\},
+\end{equation}
+where $\lambda$ controls regularisation strength and $\alpha \in [0,1]$ the L1--L2 mix. The predictors are standardised, and $(\lambda,\alpha)$ is chosen from $\lambda\in\{0.001,0.01\}$ and $\alpha\in\{0.1,0.5,0.9\}$ by mean squared error in three training folds grouped by exact predictor vector. Features with non-zero coefficients form $\mathbf{E}=[e_1,\dots,e_p]$ and the set $F_E$, with weight $w_E = 1/3$.
+
+\noindent\textbf{RFECV (recursive elimination).} RFECV recursively prunes the least important features using a random forest estimator with 52 trees~\cite{guyon2002gene}. Each step removes 20\% of the remaining features, at least three are kept, and the subset size is chosen by accuracy in the same three grouped folds. The retained features form $\mathbf{R}=[r_1,\dots,r_p]$ and the set $F_R$, with weight $w_R = 1/3$.
+
+\subsubsection{BER Weighted Fusion}
+
+Each feature receives a combined score
+\begin{equation}
+S(f) = w_B \cdot \mathbb{I}[f \in F_B]
+     + w_E \cdot \mathbb{I}[f \in F_E]
+     + w_R \cdot \mathbb{I}[f \in F_R],
+\end{equation}
+where $w_B+w_E+w_R=1$ and all three weights equal $1/3$. Features with $S(f)\geq 2/3$ are retained, which requires agreement from at least two methods: any two methods agreeing yield $1/3+1/3=2/3$, whereas a single method yields $1/3$ and is excluded. The three tree configurations chosen on the full feature set are then refitted on the retained columns, and the mixture weights and cutoff are refitted on calibration predictions. The full procedure is given in Algorithm~\ref{Algorithm:BER-FS}.
+
+\begin{algorithm}[!htbp]
+\caption{\enskip BER-style hybrid feature selection}\label{Algorithm:BER-FS}
+\raggedright
+\begin{algorithmic}[1]
+\Statex \textbf{Input:} training matrix $X_{\mathrm{tr}}\in\mathbb{R}^{n\times p}$, labels $y_{\mathrm{tr}}$, exact-vector groups $g_{\mathrm{tr}}$, repetitions $R=16$, level $\alpha_0=0.05$
+\Statex \textbf{Output:} retained feature set $F_{\mathrm{sel}}$ and the refitted DWGF
+\State $h_f\gets 0$ for every feature $f$
+\For{$r = 1$ \textbf{to} $R$}
+  \State $X^{\mathrm{sh}}\gets$ column-wise permutation of $X_{\mathrm{tr}}$
+  \State Fit $\mathrm{RF}_r$ on $[X_{\mathrm{tr}},X^{\mathrm{sh}}]$; obtain importances $I^{(r)}$ and $I^{\mathrm{sh},(r)}$
+  \State $h_f\gets h_f+\mathbb{I}\bigl[I_f^{(r)}>\max_k I_k^{\mathrm{sh},(r)}\bigr]$ for every $f$
+\EndFor
+\State $F_B\gets\{f:\Pr[\mathrm{Bin}(R,1/2)\geq h_f]<\alpha_0/p\}$
+\State $\mathcal{K}\gets$ three folds of $(X_{\mathrm{tr}},y_{\mathrm{tr}})$, stratified and grouped by $g_{\mathrm{tr}}$
+\State Standardise $X_{\mathrm{tr}}$; select $(\lambda,\alpha)$ of ElasticNet on $\mathcal{K}$; $F_E\gets\{f:\hat\beta_f\neq0\}$
+\State Run RFECV with a random forest on $\mathcal{K}$ (step 20\%); $F_R\gets$ selected features
+\State $w_B\gets w_E\gets w_R\gets 1/3$
+\For{each feature $f$}
+  \State $S(f)\gets w_B\,\mathbb{I}[f\in F_B]+w_E\,\mathbb{I}[f\in F_E]+w_R\,\mathbb{I}[f\in F_R]$
+\EndFor
+\State $F_{\mathrm{sel}}\gets\{f:S(f)\geq 2/3\}$
+\State Refit RF, XGBoost and LightGBM with their selected configurations on $X_{\mathrm{tr}}[:,F_{\mathrm{sel}}]$
+\State Refit the DWGF weights and cutoff on calibration predictions (Algorithm~\ref{alg:dwgf})
+\State \Return $F_{\mathrm{sel}}$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Base Classifiers}
+
+Three tree-based classifiers form the base learners of the DWGF ensemble, selected for their complementary inductive biases on structured tabular data.
+
+\noindent\textbf{Random Forest (RFC).} An ensemble of decorrelated decision trees whose class probabilities are averaged~\cite{wei2022feature}:
+\begin{equation}
+P_{\text{RF}}(y) = \frac{1}{T} \sum_{t=1}^{T} P_t(y).
+\end{equation}
+
+\noindent\textbf{XGBoost (XGBC).} A sequential boosting method that minimises a regularised loss by adding weak learners~\cite{aslam2024antiphishstack}:
+\begin{equation}
+\hat{y} = \sum_{k=1}^{K} f_k(x), \quad
+\mathcal{L} = \sum l(y, \hat{y}) + \sum \Omega(f_k).
+\end{equation}
+
+\noindent\textbf{LightGBM (LGBM).} A leaf-wise tree learner using histogram-based splits for scalability to large datasets~\cite{ahammad2022phishing}:
+\begin{equation}
+\hat{y} = \sum_{k=1}^{K} w_k \cdot \text{leaf}(x), \quad
+\mathcal{L} = \sum l(y, \hat{y}).
+\end{equation}
+
+Each classifier $j$ was fitted with two candidate configurations $\Theta_j$ on training records, and the configuration with the lower log loss on the selection partition $\mathcal{S}$ was carried forward:
+\begin{equation}
+\theta_j^{*}=\arg\min_{\theta\in\Theta_j}\;-\frac{1}{|\mathcal{S}|}\sum_{i\in\mathcal{S}}\Bigl[y_i\log p_{j}(\mathbf{x}_i;\theta)+(1-y_i)\log\bigl(1-p_{j}(\mathbf{x}_i;\theta)\bigr)\Bigr].
+\end{equation}
+Log loss rewards well-calibrated probabilities, which DWGF subsequently averages. CatBoost, selected in the same way, served as a standalone tree baseline.
+
+\subsubsection{Dynamic Weighted Gradient Fusion (DWGF)}
+DWGF learns combination weights for the three base classifiers on the held-out calibration partition and then selects the decision threshold on the same rows. This avoids manually specified weights and adapts the fusion to each dataset. Table~\ref{tab:notation} defines the notation used throughout.
+
+\begin{table}[!htbp]
+\centering
+\caption{Notation for the DWGF algorithm.\label{tab:notation}}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{ll}
+\toprule
+\textbf{Symbol} & \textbf{Description} \\
+\midrule
+$p_{ij}$ & Phishing probability of classifier $j$ on calibration row $i$; $P=[p_{ij}]\in[0,1]^{n\times 3}$ \\
+$y_i$ & Binary label of calibration row $i$ (1 = phishing) \\
+$\boldsymbol{w},\ \boldsymbol{u}$ & Weight vector $[w_{\mathrm{rf}},w_{\mathrm{xgb}},w_{\mathrm{lgbm}}]$; equal-weight start $\boldsymbol{u}=[1/3,1/3,1/3]$ \\
+$\mathcal{C}$ & Feasible set $\{\boldsymbol{w}: w_j\geq w_{\min},\ \sum_j w_j=1\}$ \\
+$w_{\min}$ & Weight floor, 0.05 \\
+$q_i$ & Fused probability $\sum_j w_j p_{ij}$ \\
+$J(\boldsymbol{w})$ & Regularised log-loss objective \\
+$\lambda$ & Penalty toward equal weights, 0.01 \\
+$\Pi_{\mathcal{C}}$ & Euclidean projection onto $\mathcal{C}$ \\
+$\mathcal{T}$ & Threshold grid $\{0.20,0.21,\dots,0.80\}$ \\
+$\boldsymbol{w}^{*},\ \tau^{*}$ & Fitted weights and selected decision threshold \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Let $p_{ij}$ be the probability assigned to phishing by classifier $j$ on calibration row $i$, with $j=1,2,3$, and let $y_i$ be the binary label. For fitting the objective, component probabilities are clipped to $[10^{-6},1-10^{-6}]$. The fused probability for weight vector $\boldsymbol{w}$ is
+\begin{equation}
+q_i=\sum_{j=1}^{3}w_jp_{ij},\qquad
+\boldsymbol{w}\in\mathcal{C}=\Bigl\{\boldsymbol{w}:\ w_j\geq w_{\min},\ \sum_{j=1}^{3}w_j=1\Bigr\},\qquad w_{\min}=0.05 .
+\label{eq:pool}
+\end{equation}
+Starting from equal weights $u_j=1/3$, we minimise the regularised log loss
+\begin{equation}
+  J(\boldsymbol{w}) =
+  -\frac{1}{n}\sum_{i=1}^{n}
+    \bigl[y_i\log q_i + (1-y_i)\log(1-q_i)\bigr]
+  + \lambda \lVert\boldsymbol{w}-\boldsymbol{u}\rVert_2^2 ,
+  \qquad \lambda=0.01,
+  \label{eq:objective}
+\end{equation}
+over $\mathcal{C}$. The penalty shrinks the weights toward equal weighting rather than toward zero, so it discourages extreme concentration on a single classifier.
+
+\noindent\textbf{Gradient Update Rule.} We use sequential least-squares programming (SLSQP) with the analytic gradient
+\begin{equation}
+  \frac{\partial J}{\partial w_j}
+  = \frac{1}{n}\sum_{i=1}^{n}
+    \frac{q_i-y_i}{q_i(1-q_i)}p_{ij}
+   + 2\lambda(w_j-u_j).
+  \label{eq:gradient}
+\end{equation}
+This objective is strictly convex on the feasible set because the log loss is convex in $\boldsymbol{w}$ and the quadratic penalty is strictly convex, so the constrained minimiser $\boldsymbol{w}^{*}$ is unique. The primary run starts from $\boldsymbol{u}$, with an SLSQP objective tolerance of $10^{-10}$. The convergence check verifies feasibility, compares the analytic gradient with finite differences along feasible directions, and measures the projected residual
+\begin{equation}
+ r(\boldsymbol{w})=\left\lVert \boldsymbol{w} -
+ \Pi_{\mathcal C}\bigl(\boldsymbol{w}-\nabla J(\boldsymbol{w})\bigr)
+ \right\rVert_\infty ,
+ \label{eq:kkt}
+\end{equation}
+where $\Pi_{\mathcal C}$ is Euclidean projection onto the constrained simplex. The residual acceptance tolerance is $10^{-5}$. We also refit from the three feasible vertices with an SLSQP objective tolerance of $10^{-12}$ and compare the resulting objective values.
+
+\noindent\textbf{Threshold Tuning.} Once the weights are fitted, the raw component probabilities are averaged with those weights, and the classification threshold is chosen on the calibration partition by maximising accuracy:
+\begin{equation}
+\hat y_i(\tau)=\mathbb{I}[q_i\geq\tau],\qquad
+\tau^{*}=\arg\max_{\tau\in\mathcal{T}}\ \frac{1}{n}\sum_{i=1}^{n}\mathbb{I}\bigl[\hat y_i(\tau)=y_i\bigr],\qquad
+\mathcal{T}=\{0.20,0.21,\dots,0.80\}.
+\label{eq:threshold}
+\end{equation}
+Ties favour the cutoff nearest 0.50 and then the smaller cutoff. The tuned equal-weight control and the other probabilistic models use the same threshold grid. All reported test scores use frozen configurations and cutoffs.
+
+\noindent\textbf{Final Prediction.} The learned $\boldsymbol{w}^{*}$ and $\tau^{*}$ are applied to the test probabilities $p_j(\mathbf{x})$ of each record $\mathbf{x}$:
+\begin{equation}
+\hat y(\mathbf{x})=\mathbb{I}\Bigl[\sum_{j=1}^{3}w_j^{*}\,p_j(\mathbf{x})\geq\tau^{*}\Bigr].
+\label{eq:final}
+\end{equation}
+The full procedure is given in Algorithm~\ref{alg:dwgf}.
+
+\begin{algorithm}[!htbp]
+\caption{\enskip Dynamic Weighted Gradient Fusion (DWGF)}\label{alg:dwgf}
+\raggedright
+\begin{algorithmic}[1]
+\Statex \textbf{Input:} calibration probabilities $P^{\mathrm{cal}}\in[0,1]^{n\times3}$, labels $y^{\mathrm{cal}}$, test probabilities $P^{\mathrm{te}}$, $\lambda=0.01$, $w_{\min}=0.05$, grid $\mathcal{T}$
+\Statex \textbf{Output:} $\boldsymbol{w}^{*}$, $\tau^{*}$, $\hat y^{\mathrm{te}}$
+\State $\boldsymbol{u}\gets[1/3,1/3,1/3]$; $\tilde p_{ij}\gets\min\{\max\{p^{\mathrm{cal}}_{ij},10^{-6}\},1-10^{-6}\}$
+\State Define $J(\boldsymbol{w})$ by Equation~\eqref{eq:objective} on $\tilde p_{ij}$ and $\nabla J$ by Equation~\eqref{eq:gradient}
+\State $\boldsymbol{w}^{*}\gets\arg\min_{\boldsymbol{w}\in\mathcal{C}}J(\boldsymbol{w})$ by SLSQP from $\boldsymbol{u}$ (tolerance $10^{-10}$)
+\State Check $r(\boldsymbol{w}^{*})\leq10^{-5}$ (Equation~\eqref{eq:kkt}); refit from the three vertices of $\mathcal{C}$ and compare $J$
+\State $q_i\gets\sum_{j}w^{*}_j\,p^{\mathrm{cal}}_{ij}$ for every calibration row $i$
+\For{each $\tau\in\mathcal{T}$}
+  \State $A(\tau)\gets\frac{1}{n}\sum_i\mathbb{I}\bigl[\mathbb{I}[q_i\geq\tau]=y^{\mathrm{cal}}_i\bigr]$
+\EndFor
+\State $\tau^{*}\gets\arg\max_{\tau}A(\tau)$; break ties by $\min|\tau-0.5|$, then the smaller $\tau$
+\State $\hat y^{\mathrm{te}}_i\gets\mathbb{I}\bigl[\sum_j w^{*}_j\,p^{\mathrm{te}}_{ij}\geq\tau^{*}\bigr]$ for every test row $i$
+\State \Return $\boldsymbol{w}^{*}$, $\tau^{*}$, $\hat y^{\mathrm{te}}$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Experimental Design and Implementation}\label{Exsetup}
+This section describes the experimental protocol used to evaluate the proposed pipeline. It covers the train--validation--test split strategy, evaluation metrics, implementation environment, and the real-time feature extraction module underlying the deployed application.
+
+\subsection{Train--Validation--Test Split}
+The outer stratified grouped split reserves approximately 20\% of records for testing. Eight grouped development folds then supply one fold each for selection and calibration and six for fitting, dividing the development data roughly 75/12.5/12.5. The training partition fits the base classifiers and the BER selectors. The selection partition chooses each classifier's configuration and the neural baselines' width or training epochs. The calibration partition fits the DWGF weights and every decision threshold. All configurations, mixture weights and cutoffs are frozen before the test partition is scored. Exact feature grouping prevents repeated vectors from crossing partitions; domain-level and temporal separation could not be established because the benchmark files contain only extracted predictors. Table~\ref{tab:splits} gives the realized partition sizes.
+
+\begin{table}[!htbp]
+\centering
+\caption{Realized group-disjoint partitions (records per partition and number of distinct feature vectors in the test partition).\label{tab:splits}}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Dataset} & \textbf{Training} & \textbf{Selection} & \textbf{Calibration} & \textbf{Test} & \textbf{Test groups} \\
+\midrule
+D1\_U  & 6,636  & 1,104 & 1,103 & 2,212  & 1,163 \\
+D2\_M1 & 6,000  & 1,000 & 1,000 & 2,000  & 1,916 \\
+D3\_M2 & 53,186 & 8,866 & 8,866 & 17,729 & 17,440 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Evaluation Metrics}
+
+Performance is reported using Accuracy, Precision, Recall, and F1-score, defined with phishing as the positive class:
+\begin{equation}
+\text{Precision} = \frac{N_{TP}}{N_{TP}+N_{FP}}, \quad
+\text{Recall} = \frac{N_{TP}}{N_{TP}+N_{FN}},
+\end{equation}
+\begin{equation}
+\text{F1} = \frac{2 \cdot \text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}, \quad
+\text{Accuracy} = \frac{N_{TP}+N_{TN}}{N_{TP}+N_{TN}+N_{FP}+N_{FN}}.
+\end{equation}
+ROC area and average precision (the area under the precision--recall curve) summarise threshold-independent ranking; average precision is particularly informative for the imbalanced D3\_M2 dataset. Confusion counts give the breakdown of true and false positives and negatives for each dataset.
+
+\noindent\textbf{Uncertainty and significance.} Because repeated vectors are kept together, the exact feature group is the unit of resampling and exchangeability. For a model $A$ and a baseline $B$, let $c_i^{A}=\mathbb{I}[\hat y_i^{A}=y_i]$ and define the group difference $d_g=\sum_{i\in g}(c_i^{A}-c_i^{B})$ for each of the $G$ test groups. The paired statistic is $D=\sum_{g=1}^{G}d_g$. Under the null hypothesis of exchangeable predictions, each $d_g$ is equally likely to take either sign, and the two-sided $p$-value is
+\begin{equation}
+p=\Pr_{\mathbf{s}}\Bigl(\Bigl|\sum_{g=1}^{G}s_g\,d_g\Bigr|\geq|D|\Bigr),\qquad s_g\in\{-1,+1\}\ \text{independent and equiprobable}.
+\label{eq:signflip}
+\end{equation}
+Holm's step-down procedure adjusts the $p$-values for multiple comparisons. Confidence intervals for accuracy differences resample whole test groups with replacement (Section~\ref{ci}).
+
+\subsection{Implementation Details}
+
+Experiments used Python 3.12.10 with NumPy 2.5.2, pandas 3.0.5, SciPy 1.18.1, scikit-learn 1.9.0, XGBoost 3.4.1, LightGBM 4.7.0 and CatBoost 1.2.10; the TabNet and CNN--LSTM baselines used PyTorch 2.5.1 and pytorch-tabnet 4.1.0. Training and partitioning used seed 347; the inner development split and the bootstrap used the derived seeds 348 and 349. The accompanying files give row membership, predictions, decision cutoffs and convergence traces. The experiment code, notebooks and result files are publicly available at \url{https://github.com/mbs57/dwgf-phishing-detection}, the application code at \url{https://github.com/mbs57/Phishing}, and the deployed application at \url{https://phishing-app.streamlit.app/}.
+
+Table~\ref{tab:best_estimators} lists the tree configurations chosen by selection log loss. The random forest used 220 trees. XGBoost used 400 boosting rounds at learning rate 0.06 with row subsampling 0.85, column subsampling 0.9 and histogram tree construction. LightGBM used 400 boosting rounds at learning rate 0.06 with column subsampling 0.9. CatBoost used 500 rounds at learning rate 0.08.
+
+\begin{table}[!htbp]
+\centering
+\caption{Tree configurations chosen by selection log loss.\label{tab:best_estimators}}
+\begin{tabular}{llrrr}
+\toprule
+\textbf{Family} & \textbf{Parameter} & \textbf{D1\_U} & \textbf{D2\_M1} & \textbf{D3\_M2} \\
+\midrule
+Random forest & Min.\ leaf size (1 or 3) & 1 & 1 & 1 \\
+XGBoost & Max.\ depth (4 or 8) & 8 & 8 & 8 \\
+LightGBM & Leaves (31 or 63) & 31 & 31 & 63 \\
+CatBoost & Depth (5 or 8) & 8 & 8 & 8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Feature Extraction for Real-Time Deployment}
+\label{sec:realtime}
+The deployed Streamlit application extracts a 27-dimensional vector $F=[f_1,\dots,f_{27}]$ directly from any user-supplied URL, where each $f_k\in\{-1,0,1\}$ encodes a legitimate, a neutral or unavailable, and a phishing signal, respectively. The attributes cover URL structural patterns, domain and SSL properties, WHOIS metadata, page content and signals from third-party services, including Google Safe Browsing and Open PageRank. Reusing a UCI-trained classifier in that interface requires matching feature names, order, value polarity and missing-value handling to its training matrix, whereas the benchmark experiments operate on pre-extracted numeric features. The deployed application therefore applies the label-free alignment of Section~\ref{subsec:d4v}: a fixed map $A$ converts the extractor vector to the 24 UCI-coded predictors of the deployment-aligned DWGF, $\mathbf{x}=A(F)\in\mathbb{R}^{24}$, and the fused probability is computed from $\mathbf{x}$. An unconfigured or failed Google Safe Browsing or Open PageRank lookup is coded as unavailable (0) rather than as a phishing indicator.
+
+\subsection{Streamlit Application Architecture}
+
+The application code is public (\url{https://github.com/mbs57/Phishing}), and the repository records its Streamlit address. The application comprises three layers: a Streamlit front-end for URL input and result display; a backend that orchestrates feature extraction (Requests, BeautifulSoup4, python-whois and tldextract), model inference and SHAP computation; and a reporting module (FPDF) that generates a downloadable PDF report containing the analysed URL, the prediction label, the fused phishing probability, the SHAP waterfall plot, the five largest contributions and a timestamp. The application serves the deployment-aligned DWGF of Section~\ref{subsec:d4v}: its three fitted tree models, the fusion weights (0.050, 0.719 and 0.231 for random forest, XGBoost and LightGBM), the cutoff of 0.53 and the extractor-to-UCI mapping are stored with the code. Passing the 1,000 recorded D4\_V feature vectors through the application's prediction module reproduces the scores behind Table~\ref{tab:d4v} to within $10^{-9}$ and the accuracy of 78.00\%. The benchmark models of Section~\ref{result} use all varying predictors, are scored on pre-extracted records and are not served by the application. Figure~\ref{fig:Streamlit_Arch} shows the home-page interface.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{Streamlit_Arch.png}
+\caption{Home-page interface of the Streamlit phishing detection application.\label{fig:Streamlit_Arch}}
+\end{figure}
+
+\section{Experimental Results}\label{result}
+This section presents and discusses the experimental findings. The results cover held-out classification performance on the three benchmarks, ablations of the feature selector and of the two DWGF components, the external D4\_V evaluation, comparisons with neural baselines, convergence of the weight optimiser, evaluation curves, confidence intervals and paired significance tests, SHAP explanations and the deployed application. The standalone tree models and the equal-weight ensemble serve as ablation baselines for the full DWGF throughout.
+
+\subsection{Performance Evaluation on D1\_U, D2\_M1, D3\_M2}
+This section evaluates whether learned ensemble fusion adds measurable value over individual base classifiers and over an equal-weight average of the same classifiers, and whether BER feature selection improves or merely preserves that performance. The three benchmarks differ in scale and dimensionality: D1\_U (11,055 records, 30 predictors), D2\_M1 (10,000 records, 47 varying predictors) and D3\_M2 (88,647 records, 98 varying predictors). Each table reports four standalone tree models, the tuned equal-weight ensemble, DWGF on all varying predictors and DWGF refitted on the BER-style subset, all scored on the same grouped test partition.
+
+\begin{table}[!htbp]
+\centering
+\caption{Held-out test performance on D1\_U. Accuracy, precision, recall and F1 are percentages. Phishing is the positive class.\label{tab:d1u_with_without}}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Model} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
+\midrule
+Random forest & 93.22 & 96.32 & 88.06 & 92.00 \\
+XGBoost & 94.12 & 92.84 & 93.98 & 93.41 \\
+LightGBM & 94.12 & 93.28 & 93.47 & 93.37 \\
+CatBoost & 93.72 & 92.86 & 92.96 & 92.91 \\
+Equal weights & 94.12 & 93.81 & 92.86 & 93.33 \\
+DWGF & 94.26 & 94.47 & 92.45 & 93.45 \\
+BER-style + DWGF & 94.39 & 92.63 & 94.90 & 93.75 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:d1u_with_without} summarises held-out performance on D1\_U. All tree models exceed 93\% accuracy. DWGF attains the highest accuracy among the models that use all 30 predictors (94.26\%), ahead of XGBoost, LightGBM and the equal-weight ensemble (each 94.12\%), and the highest precision among the ensembles (94.47\%). Random forest has the highest precision (96.32\%) but the lowest recall (88.06\%), and DWGF assigns it the minimum weight of 0.050 (Section~\ref{subsec:convergence}). The BER-style subset retains 28 of the 30 predictors and reaches 94.39\%, trading precision (92.63\%) for recall (94.90\%); on 2,212 test records its advantage over the full DWGF amounts to three records. The small effect of selection on D1\_U is expected: with only 30 coded predictors, redundancy is limited and the two-vote rule removes few of them.
+
+Prior D1\_U studies evaluate on random row-wise partitions (Section~\ref{subsec:comparison}). Because D1\_U contains many repeated predictor vectors, such partitions place identical feature patterns in training and test. Under a row-wise 70/15/15 split (random seed 42), 1,031 of the 1,659 test records (62.15\%) had an exact match on all 30 predictors in the training set. The grouped evaluation keeps every copy of a predictor vector in one partition. On its 2,212 test records, DWGF classified 2,085 correctly with all predictors (94.26\%) and 2,088 correctly with the BER-style selected subset (94.39\%). To measure the effect of the split, the same DWGF pipeline (three tree families, configuration grid and all 30 predictors) was refitted on the row-wise split, with the 15\% validation rows choosing the configurations and fitting the weights and cutoffs. DWGF then classified 1,617 of the 1,659 row-wise test records correctly (97.47\%): 1,012 of the 1,031 records whose predictor vector also occurred in training (98.16\%) and 605 of the 628 remaining records (96.34\%). Assigning each repeated record the majority training label of its identical vector, with no model, was correct on 97.87\% of the repeated records. On the same row-wise split, XGBoost (97.71\%) and random forest (97.53\%) alone were slightly more accurate than DWGF, and LightGBM (97.35\%) and equal weighting (97.41\%) slightly less. The difference of about three percentage points between row-wise and grouped accuracy therefore reflects the evaluation split rather than the model.
+
+
+\begin{table}[!htbp]
+\centering
+\caption{Held-out test performance on D2\_M1. Accuracy, precision, recall and F1 are percentages. Phishing is the positive class.\label{tab:d2m1_with_without}}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Model} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
+\midrule
+Random forest & 98.05 & 97.62 & 98.50 & 98.06 \\
+XGBoost & 98.60 & 98.70 & 98.50 & 98.60 \\
+LightGBM & 98.40 & 98.59 & 98.20 & 98.40 \\
+CatBoost & 98.55 & 98.31 & 98.80 & 98.55 \\
+Equal weights & 98.50 & 98.79 & 98.20 & 98.50 \\
+DWGF & 98.50 & 98.69 & 98.30 & 98.50 \\
+BER-style + DWGF & 98.55 & 98.79 & 98.30 & 98.55 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:d2m1_with_without} shows the results for D2\_M1. All models exceed 98\% accuracy, and the best and worst standalone trees differ by only 0.55 percentage points (XGBoost 98.60\%, random forest 98.05\%). DWGF and the equal-weight ensemble both classify 98.50\% of test rows correctly, 0.10 points below XGBoost; on 2,000 test records this corresponds to two decisions. DWGF balances precision (98.69\%) and recall (98.30\%) closely. The BER-style subset keeps 38 of the 47 varying predictors and reaches 98.55\%, so removing about a fifth of the inputs leaves accuracy unchanged within one record.
+
+\begin{table}[!htbp]
+\centering
+\caption{Held-out test performance on D3\_M2. Accuracy, precision, recall and F1 are percentages. Phishing is the positive class.\label{tab:d3m2_with_without}}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Model} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
+\midrule
+Random forest & 97.04 & 96.41 & 94.97 & 95.69 \\
+XGBoost & 97.17 & 96.19 & 95.59 & 95.89 \\
+LightGBM & 97.14 & 97.04 & 94.62 & 95.81 \\
+CatBoost & 96.96 & 96.24 & 94.91 & 95.57 \\
+Equal weights & 97.31 & 96.45 & 95.74 & 96.09 \\
+DWGF & 97.31 & 96.40 & 95.79 & 96.10 \\
+BER-style + DWGF & 97.25 & 96.55 & 95.45 & 96.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:d3m2_with_without} presents the results for D3\_M2, the largest benchmark and the only clearly imbalanced one (58,000 legitimate and 30,647 phishing records). Phishing-class precision and recall are therefore lower than overall accuracy for every model. DWGF and the equal-weight ensemble both reach 97.31\%, above every standalone tree; the margin of 0.14 points over XGBoost (97.17\%) corresponds to about 25 of the 17,729 test records. DWGF attains the highest phishing recall among the full-feature models (95.79\%), with an F1 of 96.10\%. The fitted weights remain close to uniform on this dataset (Section~\ref{subsec:convergence}), which explains why DWGF and equal weighting coincide. The BER-style subset halves the input from 98 to 49 predictors at a cost of 0.06 points (97.25\%), a favourable trade for deployment, where every predictor must be extracted from a live URL.
+
+\subsubsection{Ablation Study: BER Component Contributions}
+\label{subsubsec:ber_ablation}
+To examine whether the hybrid vote preserves accuracy with fewer predictors, the complete two-vote selector was applied to the training rows of each benchmark, and the three tree configurations and the fusion were refitted on the retained columns. Table~\ref{tab:ber_ablation} compares held-out DWGF accuracy on the full and reduced predictor sets.
+
+\begin{table}[!htbp]
+\centering
+\caption{Sensitivity to the complete two-vote feature selector.\label{tab:ber_ablation}}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Dataset} & \textbf{Predictors} & \textbf{Selected} & \textbf{Full acc. (\%)} & \textbf{Reduced acc. (\%)} \\
+\midrule
+D1\_U & 30 & 28 & 94.26 & 94.39 \\
+D2\_M1 & 47 & 38 & 98.50 & 98.55 \\
+D3\_M2 & 98 & 49 & 97.31 & 97.25 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The proportion of predictors removed grows with dimensionality: 2 of 30 on D1\_U (7\%), 9 of 47 on D2\_M1 (19\%) and 49 of 98 on D3\_M2 (50\%). Accuracy increased slightly on D1\_U ($+0.14$ points) and D2\_M1 ($+0.05$) and decreased slightly on D3\_M2 ($-0.06$). These changes amount to three, one and about eleven test records, respectively. On the two smaller datasets the selector therefore preserves accuracy while removing a modest share of the inputs, and on D3\_M2 it halves the feature set at negligible cost. The evidence supports the selector as a way to reduce the number of predictors that must be measured rather than as a source of accuracy gains. Single-selector variants were not refitted in this study, so individual selector contributions cannot be inferred from this joint comparison. Three candidate-fold ElasticNet fits on D3\_M2 issued convergence warnings. The chosen full-training refit converged.
+
+\subsubsection{DWGF Component Ablation: Weight Learning vs.\ Threshold Tuning}
+\label{subsubsec:dwgf_ablation}
+To isolate the contribution of weight learning from that of threshold selection, equal weights $(1/3,1/3,1/3)$ and the DWGF weights were each evaluated with a fixed cutoff of 0.50 and with the cutoff selected on calibration rows. Table~\ref{tab:dwgf_ablation} reports held-out accuracy for the four configurations.
+
+\begin{table}[!htbp]
+\centering
+\caption{Held-out accuracy (\%) by weight and threshold choice. Fixed cutoffs equal 0.50.\label{tab:dwgf_ablation}}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Method} & \textbf{D1\_U} & \textbf{D2\_M1} & \textbf{D3\_M2} \\
+\midrule
+Equal weights, fixed & 93.99 & 98.45 & 97.24 \\
+Equal weights, tuned & 94.12 & 98.50 & 97.31 \\
+DWGF, fixed & 94.26 & 98.45 & 97.22 \\
+DWGF, tuned & 94.26 & 98.50 & 97.31 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The pattern differs across datasets. On D1\_U, learned weights raise fixed-threshold accuracy from 93.99\% to 94.26\%; threshold tuning recovers about half of that gap for equal weights (94.12\%) and leaves DWGF unchanged. With both cutoffs tuned, learning the weights yields three more correct decisions. D1\_U is the dataset on which the base classifiers differ most, and the optimiser moves the random forest, which has the lowest recall, to its weight floor. On D2\_M1, threshold tuning adds 0.05 points to both rules, and learned weights add nothing. On D3\_M2, threshold tuning provides the gain for both rules (equal weights from 97.24\% to 97.31\%, DWGF from 97.22\% to 97.31\%), consistent with the class imbalance of this dataset, where moving the decision boundary away from 0.50 compensates for the class prior; at the fixed cutoff, DWGF is 0.02 points below equal weighting. Taken together, threshold selection is the more consistent contributor, and weight learning adds measurable value only where one base classifier is clearly weaker than the others.
+
+\subsection{Evaluation on D4\_V}
+\label{subsec:d4v}
+To assess transfer beyond static benchmarks, a UCI-trained DWGF was scored on D4\_V, the balanced collection of 1,000 contemporary URLs collected independently of all benchmark sources and deposited on Mendeley Data~\cite{d4v2025}. Because D4\_V records the deployment extractor's coding rather than the UCI coding, the evaluation first requires a feature alignment.
+
+\noindent\textbf{Feature alignment.} The deployment extractor codes each attribute as 1 for a phishing indicator, 0 for neutral or unavailable and $-1$ for legitimate. UCI documents the opposite convention, and several UCI columns depart from their documentation; for example, no phishing training record takes the value 1 on Prefix\_Suffix. Renaming the D4\_V columns to the UCI names without converting their values would therefore feed reversed codes to the model, and the class labels must also use the same polarity (phishing coded as 1 in both). Of the 27 extracted attributes, website traffic and links pointing to the page are identical columns in D4\_V and placeholders in the extractor, and Google Index is constant. Excluding these three and the three UCI predictors the extractor omits (port, right-click blocking and iframe use) leaves 24 shared predictors. Each D4\_V value was mapped to the UCI level with the same risk direction, estimated on UCI training rows only: 1 maps to the level with the highest phishing rate, $-1$ to the level with the lowest rate, and 0 to the middle level of three-level predictors or to the training majority of binary ones. No D4\_V label informs the mapping. A sign-reversal mapping that follows the UCI documentation served as a sensitivity check.
+
+\noindent\textbf{Model and results.} A deployment-aligned DWGF was fitted on the 24 shared predictors with the D1\_U training, selection and calibration partitions and the configuration grid of Section~\ref{Exsetup}. Its grouped D1\_U test accuracy was 93.54\%, compared with 94.26\% for the 30-predictor model. Table~\ref{tab:d4v} reports its accuracy on all 1,000 D4\_V URLs at the cutoff chosen on D1\_U calibration rows (0.53).
+
+\begin{table}[!htbp]
+\centering
+\caption{External evaluation on D4\_V of the deployment-aligned DWGF trained on UCI. Percentages except ROC AUC. Intervals are 95\% percentile intervals from 3,000 bootstrap resamples of the 901 distinct host names.\label{tab:d4v}}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Mapping} & \textbf{Accuracy} & \textbf{95\% CI} & \textbf{Precision} & \textbf{Recall} & \textbf{ROC AUC} \\
+\midrule
+Risk direction & 78.00 & 75.25--80.83 & 97.62 & 57.40 & 0.962 \\
+Sign reversal & 76.70 & 73.91--79.56 & 97.51 & 54.80 & 0.939 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The model labelled 98.6\% of legitimate URLs correctly but detected 57.4\% of phishing URLs. Its ROC AUC of 0.962 shows that the ranking of URLs transferred better than the operating point: the D1\_U cutoff labelled only 29.4\% of D4\_V as phishing. Setting the cutoff at the median D4\_V score, which uses the known 50\% phishing share of the collection but no individual label, would raise accuracy to 87.7\%. This value is a sensitivity result rather than a held-out estimate. Section~\ref{subsec:shap} identifies the predictor responsible for most missed phishing URLs.
+
+D4\_V carries collection artefacts. The single rule ``HTTPS equals $-1$ implies legitimate'' classifies 86.7\% of its URLs correctly, and 676 of its 1,000 aligned feature vectors repeat another URL's vector. A model fitted on D4\_V itself could exploit these artefacts. The aligned model never sees D4\_V labels, so its accuracy measures transfer from the 2012 UCI collection to contemporary URLs under the deployment extractor.
+
+\subsection{Deep Learning Baseline Comparison}
+\label{subsec:dl_comparison}
+To provide a comparison with end-to-end neural models, DWGF is evaluated against three neural baselines (MLP, TabNet and CNN--LSTM) on the same grouped partitions and with the same calibration cutoff grid. Table~\ref{tab:dl_comparison_full} gives the per-dataset test accuracies, and Figure~\ref{fig:Deep_learning_compare} summarises them.
+
+\begin{table}[!htbp]
+\centering
+\caption{Neural baselines and DWGF on the same held-out rows. Values are test accuracy (\%).\label{tab:dl_comparison_full}}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Model} & \textbf{D1\_U} & \textbf{D2\_M1} & \textbf{D3\_M2} \\
+\midrule
+MLP & 93.31 & 97.25 & 95.87 \\
+TabNet & 89.56 & 95.55 & 95.66 \\
+CNN--LSTM & 90.73 & 93.95 & 95.41 \\
+DWGF & 94.26 & 98.50 & 97.31 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+DWGF achieves higher accuracy than all three neural baselines on every dataset. The strongest neural competitor is the MLP throughout: DWGF exceeds it by 0.95 percentage points on D1\_U (94.26\% versus 93.31\%), 1.25 points on D2\_M1 (98.50\% versus 97.25\%) and 1.44 points on D3\_M2 (97.31\% versus 95.87\%). The margins over TabNet and CNN--LSTM are larger, from 1.65 to 4.70 points. After Holm adjustment, the advantage over TabNet and CNN--LSTM is significant on all three datasets, and that over the MLP on D2\_M1 and D3\_M2 (Table~\ref{table:test_results}). These results indicate that a calibrated mixture of tree ensembles uses these coded tabular predictors more effectively than the neural architectures, without architecture search or GPU-dependent training. MLP width was selected by held-out selection log loss. TabNet and CNN--LSTM used fixed architectures with epoch selection by the same criterion. The convolutional network treats the supplied feature order as a sequence, so its performance may depend on that ordering.
+
+The MLP compared a single hidden layer of 64 units with layers of 96 and 48 units ($\alpha=0.01$, maximum 110 iterations). All datasets selected the 64-unit model. TabNet used $n_d=n_a=16$, three steps, Adam with learning rate 0.01, batch size 1,024 and virtual batch size 256. CNN--LSTM used 32 convolution filters (width 5, stride 2), 48 recurrent units and mean pooling. Adam used learning rate 0.002 and batches of up to 512. Both networks allowed up to 50 epochs with eight epochs of patience. Table~\ref{tab:dl_best_estimators} reports the selected checkpoints and calibration cutoffs.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{neural-comparison.pdf}
+\caption{Neural baseline and DWGF accuracy on the common held-out test partitions.\label{fig:Deep_learning_compare}}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Selected neural checkpoints and calibration cutoffs.\label{tab:dl_best_estimators}}
+\begin{tabular}{llrr}
+\toprule
+\textbf{Dataset} & \textbf{Network} & \textbf{Epoch} & \textbf{Cutoff} \\
+\midrule
+D1\_U & CNN--LSTM & 48 & 0.53 \\
+D1\_U & TabNet & 10 & 0.63 \\
+D2\_M1 & CNN--LSTM & 50 & 0.70 \\
+D2\_M1 & TabNet & 38 & 0.66 \\
+D3\_M2 & CNN--LSTM & 49 & 0.37 \\
+D3\_M2 & TabNet & 34 & 0.59 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{DWGF Convergence Analysis}
+\label{subsec:convergence}
+To verify that the constrained optimiser behaves as intended, we examine the objective, the projected stationarity residual and the sensitivity to the starting point on each calibration problem. Table~\ref{tab:convergence_summary} summarises the key metrics, and Figure~\ref{fig:convergence} shows the iteration traces.
+
+\begin{table}[!htbp]
+\centering
+\caption{Numerical convergence on calibration predictions.\label{tab:convergence_summary}}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Dataset} & \textbf{Iterations} & \textbf{Initial loss} & \textbf{Final loss} & \textbf{Projected residual} & \textbf{Start spread} \\
+\midrule
+D1\_U  & 8  & 0.107984 & 0.102939 & $9.48\times10^{-8}$ & $3.37\times10^{-13}$ \\
+D2\_M1 & 13 & 0.039563 & 0.034873 & $4.75\times10^{-7}$ & $3.20\times10^{-12}$ \\
+D3\_M2 & 12 & 0.076586 & 0.076211 & $7.56\times10^{-7}$ & $1.52\times10^{-11}$ \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\item \textit{Note:} Loss is the regularized objective in Equation~\eqref{eq:objective}; the initial loss is evaluated at equal weights. Start spread is the difference between the largest and smallest final loss among the four feasible initializations.
+\end{tablenotes}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{dwgf-convergence.png}
+\caption{Calibration objective and stationarity over solver iterations on the three benchmarks (UCI = D1\_U, Tan = D2\_M1, Vrban\v{c}i\v{c} full = D3\_M2).\label{fig:convergence}}
+\end{figure}
+
+All three fits met the projected stationarity tolerance of $10^{-5}$, and alternative starting points reached final objectives within $1.52\times10^{-11}$ of one another, consistent with the strict convexity of Equation~\eqref{eq:objective}. On D2\_M1 the optimiser achieved the largest relative reduction, lowering the regularised objective by 11.9\% (from 0.039563 to 0.034873) in 13 iterations. On D1\_U the objective fell by 4.7\% (from 0.107984 to 0.102939) in 8 iterations. In both cases the random forest receives the smallest weight: the fitted weights (random forest, XGBoost, LightGBM) are (0.050, 0.431, 0.519) on D1\_U, with the random forest at the weight floor, and (0.097, 0.466, 0.437) on D2\_M1. On D3\_M2 the objective fell by only 0.5\% (from 0.076586 to 0.076211) in 12 iterations, and the weights (0.233, 0.384, 0.383) stay close to uniform. The three base classifiers on this dataset are within 0.13 points of one another in test accuracy, leaving little room for reweighting. DWGF thus moves away from equal weights when one base learner is clearly weaker and stays near uniform when the learners are comparable, without forcing artificial specialisation. These results support retaining DWGF as a numerically converged method; the accuracy comparisons in Tables~\ref{tab:dwgf_ablation} and~\ref{tab:ci_analysis} quantify the separate question of predictive benefit.
+
+\subsection{Model Evaluation Curves and Visualizations}
+As part of the analysis of the fitted ensemble, Figure~\ref{fig:2} compares the held-out ROC and precision--recall curves of DWGF and the equal-weight ensemble on each dataset, and Table~\ref{fig:3} lists the corresponding DWGF confusion counts and ranking metrics. These diagnostics complement the accuracy tables by showing discrimination across all thresholds.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{test-curves.pdf}
+\caption{Held-out ROC (top) and precision--recall (bottom) curves for DWGF and equal weighting. Closely overlapping traces indicate similar rankings.\label{fig:2}}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{DWGF held-out confusion counts and ranking metrics. AP denotes average precision.\label{fig:3}}
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Dataset} & \textbf{TN} & \textbf{FP} & \textbf{FN} & \textbf{TP} & \textbf{ROC area} & \textbf{AP} \\
+\midrule
+D1\_U & 1,179 & 53 & 74 & 906 & 0.9902 & 0.9889 \\
+D2\_M1 & 987 & 13 & 17 & 983 & 0.9991 & 0.9991 \\
+D3\_M2 & 11,381 & 219 & 258 & 5,871 & 0.9957 & 0.9925 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+ROC areas range from 0.9902 on D1\_U to 0.9991 on D2\_M1, and average precision from 0.9889 to 0.9991. The two curves in each panel overlap closely, matching the identical or near-identical accuracies of the two weighting rules. On every dataset, false negatives outnumber false positives (74 versus 53 on D1\_U, 17 versus 13 on D2\_M1 and 258 versus 219 on D3\_M2), so the residual errors lean toward missed phishing pages rather than false alarms.
+
+\subsection{Confidence Interval Analysis}\label{ci}
+To assess the stability of the comparison between learned and equal weighting, 95\% confidence intervals were computed for the paired difference in test accuracy. We resampled entire test feature groups with replacement 3,000 times, preserving all rows within each sampled group. The percentile intervals describe paired accuracy differences conditional on the fitted models and split.
+
+\begin{table}[!htbp]
+\centering
+\caption{DWGF minus tuned equal weighting, in percentage points.\label{tab:ci_analysis}}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Dataset} & \textbf{Difference} & \textbf{Lower 95\%} & \textbf{Upper 95\%} \\
+\midrule
+D1\_U & 0.14 & $-0.17$ & 0.58 \\
+D2\_M1 & 0.00 & $-0.15$ & 0.15 \\
+D3\_M2 & 0.00 & $-0.05$ & 0.05 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All three intervals include zero. The interval is widest on D1\_U ($-0.17$ to 0.58 points), which has the fewest test groups (1,163), and narrowest on D3\_M2 ($-0.05$ to 0.05 points), where 17,440 test groups give a precise estimate. The data are therefore compatible with no difference between the two weighting rules, and on D1\_U also with a gain of up to about half a percentage point for DWGF.
+
+\subsection{Statistical Significance Tests}
+To assess whether the differences between DWGF and each baseline are statistically reliable, we applied the paired sign-flip test of Equation~\eqref{eq:signflip}. For each baseline we computed the difference in correct decisions within each exact-feature group. Under paired exchangeability, swapping model labels for a group reverses the sign of its difference. The two-sided exact test sums the probability of sign assignments at least as extreme as the observed absolute total~\cite{winkler2014permutation}. Holm adjustment covers all 24 comparisons (eight baselines across three datasets)~\cite{holm1979simple}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Holm-adjusted paired test $p$-values for DWGF versus each baseline.\label{table:test_results}}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Baseline} & \textbf{D1\_U} & \textbf{D2\_M1} & \textbf{D3\_M2} \\
+\midrule
+Random forest & 0.995 & 0.763 & 0.017 \\
+XGBoost & 1.000 & 1.000 & 0.102 \\
+LightGBM & 1.000 & 1.000 & 0.130 \\
+CatBoost & 1.000 & 1.000 & $<0.001$ \\
+MLP & 1.000 & 0.027 & $<0.001$ \\
+TabNet & $<0.001$ & $<0.001$ & $<0.001$ \\
+CNN--LSTM & $<0.001$ & $<0.001$ & $<0.001$ \\
+Equal weights & 1.000 & 1.000 & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+DWGF was significantly more accurate than TabNet and CNN--LSTM on all three benchmarks, than the MLP on D2\_M1 ($p=0.027$) and D3\_M2, and than random forest ($p=0.017$) and CatBoost on D3\_M2. The adjusted tests detected no difference from XGBoost or LightGBM on any benchmark and no advantage over tuned equal weighting. The significant results on D3\_M2 reflect its large test partition (17,729 records) as much as the size of the effect: the accuracy differences there are 0.27 and 0.35 points relative to random forest and CatBoost. Equal totals can include disagreements on individual records. Table~\ref{table:mcnemar_results} lists the unadjusted two-sided $p$-values of the same tests.
+
+\begin{table}[!htbp]
+\centering
+\caption{Unadjusted two-sided paired test $p$-values. Table~\ref{table:test_results} gives the family-adjusted results.\label{table:mcnemar_results}}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Baseline} & \textbf{D1\_U} & \textbf{D2\_M1} & \textbf{D3\_M2} \\
+\midrule
+Random forest & 0.090 & 0.064 & 0.001 \\
+XGBoost & 0.903 & 0.500 & 0.007 \\
+LightGBM & 0.813 & 0.625 & 0.010 \\
+CatBoost & 0.254 & 1.000 & $<0.001$ \\
+MLP & 0.123 & 0.002 & $<0.001$ \\
+TabNet & $<0.001$ & $<0.001$ & $<0.001$ \\
+CNN--LSTM & $<0.001$ & $<0.001$ & $<0.001$ \\
+Equal weights & 0.875 & 1.000 & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{SHAP Visualization}\label{subsec:shap}
+To make individual decisions interpretable, SHapley Additive exPlanations (SHAP) quantify the contribution of each feature to a prediction. The analysis is presented at two complementary levels: an instance-level waterfall plot, which the Streamlit application shows for every submitted URL, and a global beeswarm plot on the D1\_U test partition, which characterises population-level importance and provides a mechanistic account of the D4\_V performance gap.
+
+DWGF outputs the linear pool $q(\mathbf{x})=\sum_j w_j p_j(\mathbf{x})$ of Equation~\eqref{eq:pool}. With interventional TreeSHAP on the probability scale and a common background set, SHAP values are linear in the model, so the attribution of the fused probability is $\phi_{\mathrm{DWGF}}=\sum_j w_j\phi_j$ exactly. The background set holds 100 calibration rows. For every explained record, the base value plus the attributions reproduced the DWGF probability within $1.3\times10^{-7}$.
+
+\subsubsection*{Instance-Level Explanation}
+Figure~\ref{fig:waterfall} decomposes the deployment-aligned DWGF score for a D4\_V phishing URL at the median score of the correctly detected phishing URLs. URL of Anchor and the SSL state raise the phishing probability from the base value of 0.467 to 0.856, while Prefix\_Suffix lowers it by 0.40. The deployed application displays this attribution of the fused probability for every submitted URL, computed against the same background rows.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{shap-waterfall-d4v.pdf}
+\caption{SHAP waterfall of the deployment-aligned DWGF phishing probability for D4\_V record 280, a phishing page hosted on a free static-hosting subdomain. Feature values are shown in the aligned UCI coding.\label{fig:waterfall}}
+\end{figure}
+
+\subsubsection*{Global Feature Importance and the D4\_V Performance Gap}
+Figure~\ref{fig:beeswarm} summarises attributions of the 30-predictor DWGF on 1,000 randomly sampled D1\_U test records. SSL state (mean $|\phi|$ 0.162) and URL of Anchor (0.160) dominate. Prefix\_Suffix (0.041) and web traffic (0.035) follow. On D4\_V the aligned model relies on Prefix\_Suffix (0.265), URL of Anchor (0.215) and SSL state (0.169). Among the 213 missed phishing URLs, Prefix\_Suffix lowered the phishing probability by 0.346 on average, about twice the next predictor, URL of Anchor ($-0.173$). Most D4\_V phishing URLs contain no hyphen in the domain. The aligned value then equals the UCI level that no phishing training record takes, so the model reads the absence of a hyphen as strong evidence of legitimacy. The deployment gap is thus traced mainly to the UCI coding of one predictor rather than to the missing traffic and backlink features.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.66\textwidth]{shap-beeswarm-d1u.pdf}
+\caption{SHAP values of the 30-predictor DWGF phishing probability on 1,000 D1\_U test records, ten predictors with the largest mean absolute attribution. Colour shows the UCI-coded predictor value.\label{fig:beeswarm}}
+\end{figure}
+
+\subsection{Interactive Application}
+The application accepts a URL and presents a classification, the fused phishing probability, a SHAP waterfall of that probability with a table of its five largest contributions, and a downloadable PDF report. Figure~\ref{fig:streamlit_legitimate} shows the hosted application's output for a legitimate home page and for a fictitious phishing-style URL whose domain does not resolve. For the deployment-aligned DWGF, scoring one already-extracted D4\_V URL at a time took a median of 25.0 ms (95th percentile 26.3 ms, $n=1{,}000$). Computing its three-model SHAP explanation took a median of 74.6 ms (95th percentile 84.0 ms, $n=200$). Both were measured on an AMD Ryzen 9 7940HX CPU with four threads. On the hosted application, the home pages of wikipedia.org and python.org were classified as legitimate with phishing probabilities of 0.02 and 0.00. The application reported 0.73 s and 1.22 s for live feature extraction and scoring. For the fictitious URL in Figure~\ref{fig:streamlit_legitimate}, the DNS, WHOIS and page requests waited for network timeouts, and extraction and scoring took 11.1 s. Extraction time is dominated by synchronous WHOIS, DNS and third-party queries rather than by model inference. End-to-end throughput and error rates under concurrent requests were not measured.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.48\textwidth]{legit.png}\hfill\includegraphics[width=.48\textwidth]{phish.png}
+\caption{Output screens of the hosted application (captured 8 December 2026). Left: \texttt{https://www.linkedin.com}, classified as legitimate with a phishing probability of 0.00. Right: the fictitious URL \texttt{https://secure-update.account-verify.site/confirm}, classified as phishing with a probability of 1.00. Each waterfall shows the exact SHAP attribution of the fused DWGF probability, with feature values in the UCI coding. The top-five table and the report download follow below the area shown.\label{fig:streamlit_legitimate}}
+\end{figure}
+
+\section{Discussion}\label{dis}
+The experiments distinguish numerical optimisation from predictive performance. Calibration loss fell on every dataset, yet the largest test accuracy difference between learned and equal weights was 0.14 percentage points. Three findings stand out. First, DWGF is the most accurate full-feature model on D1\_U and D3\_M2, is within 0.10 points of the best standalone tree on D2\_M1 and is clearly more accurate than the neural baselines; most of its benefit over a single model comes from averaging the trees and selecting the threshold rather than from learning the weights. Second, the hybrid feature selector preserves accuracy while removing up to half of the predictors. Third, the evaluation protocol itself changes the headline numbers: grouping identical vectors lowers D1\_U accuracy by about three points, and transferring a UCI-trained model to contemporary URLs lowers it further, to 78.00\% on D4\_V.
+
+\subsection{Comparison with Prior Work}
+\label{subsec:comparison}
+
+Table~\ref{table:5} compares the proposed pipeline with prior work on the same benchmark datasets. Published accuracies come from each study's own evaluation protocol, and only methods fitted and tested on the common partitions in this study support paired comparisons. Beyond accuracy, two properties distinguish the present evaluation from those in the table: the mixture weights are estimated by constrained minimisation of a probabilistic loss and compared with an equal-weight control on identical classifier outputs, and the deployed model is evaluated on independently collected contemporary URLs and explains every live decision.
+
+\begin{table}[!htbp]
+\centering
+\caption{Performance comparison between prior studies and the proposed pipeline across three benchmark datasets.\label{table:5}}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{p{1.4cm}p{1.6cm}p{7.2cm}r}
+\toprule
+\textbf{Data} & \textbf{Reference} & \textbf{Best approach} & \textbf{Acc.} \\
+\midrule
+\multirow{9}{*}{D1\_U}
+& \cite{basit2020ensemble} & (ANN+KNN+DT) ensemble with RF & 97.33\% \\
+& \cite{zamir2020phishing} & Stacking (RF + NN + Bagging) & 97.40\% \\
+& \cite{adeyemo2021logistic} & Ensemble of LMT, ABLMT & 97.42\% \\
+& \cite{zhang2024phishllm} & PhishGuard stacking ensemble (RF, GB, CatBoost, XGB) & 97.29\% \\
+& \cite{alazaidah2024website} & RF + InfoGainAttributeEval & 96.58\% \\
+& \cite{aljammal2023multiple} & Information Gain + RF & 93.66\% \\
+& \cite{newaz2024sophisticated} & Stacking + RFECV + MLP meta-learner & 97.49\% \\
+& \textbf{Proposed} & \textbf{DWGF, row-wise split$^{\dagger}$} & \textbf{97.47\%} \\
+& \textbf{Proposed} & \textbf{DWGF, grouped split} & \textbf{94.26\%} \\
+\midrule
+\multirow{7}{*}{D2\_M1}
+& \cite{ramaiah2024enhanced} & Stacking (DT, RF, BC with DT-RFECV) & 97.70\% \\
+& \cite{alsarem2021stacking} & GA-optimized stacking ensemble & 98.58\% \\
+& \cite{zhang2024phishllm} & PhishGuard stacking ensemble (RF, GB, CatBoost, XGB) & 99.05\% \\
+& \cite{sarasjati2022comparative} & RF, 10-fold CV & 97.50\% \\
+& \cite{samad2023finetuned} & GB + SMOTE + GridSearch + SelectKBest & 98.27\% \\
+& \cite{aljammal2023multiple} & Information Gain + RF & 98.00\% \\
+& \textbf{Proposed} & \textbf{DWGF} & \textbf{98.50\%} \\
+\midrule
+\multirow{5}{*}{D3\_M2}
+& \cite{ramaiah2024enhanced} & Stacking (DT, RF, BC with DT-RFECV) & 97.50\% \\
+& \cite{bhowmik2022empirical} & XGB with hybrid feature selection & 96.08\% \\
+& \cite{fajar2024enhancing} & CatBoost + RFE + SHAP & 97.00\% \\
+& \cite{akour2021using} & Pre-extracted features + SVM & 96.30\% \\
+& \textbf{Proposed} & \textbf{DWGF} & \textbf{97.31\%} \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\item \textit{Note:} Prior results use each study's own split, preprocessing and, for D3\_M2, possibly the 58,645-record small variant. Proposed results use the grouped held-out test partitions of this study unless marked $^{\dagger}$. $^{\dagger}$Random 70/15/15 row-wise split that keeps repeated predictor vectors in both training and test (Section~\ref{result}); 1,031 of its 1,659 test records repeat a training vector.
+\end{tablenotes}
+\end{table}
+
+The D1\_U rows of Table~\ref{table:5} need particular care. D1\_U has 30 predictors with two or three levels each, and 5,270 of its 11,055 records repeat an earlier predictor vector. The four D1\_U studies in Table~\ref{table:5} whose full text we examined~\cite{newaz2024sophisticated,zhang2024phishllm,alazaidah2024website,aljammal2023multiple} use random hold-out or $k$-fold partitions and do not report removing or grouping these repeated vectors before splitting. Such partitions place copies of many test vectors in the training data. The grouped evaluation of this study does not. Under a row-wise split that retains the repeated vectors, DWGF reached 97.47\% overall and 98.16\% on test records whose vector also appeared in training, within the 96.58--97.49\% range reported by six of the seven prior D1\_U studies. The 94.26\% grouped accuracy is lower because every test vector is new to the model; it reflects the stricter split rather than a weaker model. Grouped results for the prior methods are unavailable, so Table~\ref{table:5} supports no ranking between them and DWGF. Repeated vectors are much rarer in D2\_M1 (419 of 10,000 records) and D3\_M2 (1,444 of 88,647), so grouping changes those partitions little. On these two datasets the grouped DWGF accuracies are close to or above the published values.
+
+Differences in split construction, feature filtering and class definitions limit cross-paper comparisons. The component ablation in Table~\ref{tab:dwgf_ablation} compares the two weighting rules on identical classifier outputs.
+
+\subsection{Limitations}\label{subsec:limitations}
+Several limitations of the present work should be acknowledged explicitly.
+
+\noindent\textbf{Single split and limited search.} Results are conditional on one retrospective grouped split and one training seed per benchmark. Exact grouping prevents identical vectors from crossing partitions, but unobserved domains, related URLs or collection periods can still overlap. Model-selection budgets were limited to two candidate configurations per tree family. The ordered-feature CNN--LSTM has no intrinsic temporal interpretation. The feature-selection sensitivity experiment changes the entire subset and cannot separate individual selector effects.
+
+\noindent\textbf{Static benchmark evaluation.} The three benchmarks were published between 2012 and 2020 and contain URL patterns from that period. Phishing campaigns have since evolved, with generated content, rapidly rotating URLs and brand impersonation that these datasets represent poorly. Periodic retraining on fresh data, or a continual learning mechanism, would be required for sustained real-world reliability.
+
+\noindent\textbf{External validation.} The D4\_V evaluation relies on a label-free alignment of 24 predictors, a single collection window with home-page legitimate URLs, and feature values recorded once at collection time. Its accuracy at the transferred cutoff, 78.00\%, is far below the benchmark accuracy, and its explanations attribute most of the gap to the UCI coding of Prefix\_Suffix. With 1,000 URLs, 676 of whose aligned vectors repeat another URL's vector, the collection supports a transfer estimate but not a fine-grained comparison of models.
+
+\noindent\textbf{Feature extraction latency.} Scoring and explaining an already-extracted URL takes about 0.1 s, but live extraction depends on WHOIS, DNS and third-party queries. Extraction and scoring took 0.73 s and 1.22 s for two well-known home pages and 11.1 s for a domain that does not resolve. In high-throughput settings such as email gateways, these synchronous lookups would need to be parallelised, cached or bounded by shorter timeouts. Throughput and error rates under concurrent requests were not measured.
+
+\section{Conclusions}\label{conclusion}
+This paper revisited an end-to-end phishing URL detection pipeline that combines BER hybrid feature selection, the DWGF ensemble and a Streamlit deployment with per-URL explanations, and evaluated it under a grouped protocol that keeps repeated feature vectors within one partition.
+
+DWGF learned feasible ensemble weights for random forest, XGBoost and LightGBM by constrained minimisation of a regularised log loss and converged in 8--13 iterations on all three calibration problems. Held-out test accuracy was 94.26\%, 98.50\% and 97.31\% on D1\_U, D2\_M1 and D3\_M2, respectively. Equal weights achieved 94.12\%, 98.50\% and 97.31\% under the same threshold-selection protocol, and the paired comparisons support similar observed accuracy for these two rules. The component ablation identifies threshold selection as the more consistent contributor, with weight learning helping only where one base classifier is clearly weaker. DWGF exceeded the strongest neural baseline by 0.95 to 1.44 percentage points. The BER-style vote retained 28, 38 and 49 predictors and changed accuracy by at most 0.14 points, halving the D3\_M2 feature set at negligible cost.
+
+On 1,000 contemporary D4\_V URLs, a deployment-aligned DWGF trained only on UCI reached 78.00\% accuracy with 97.62\% precision and a ROC AUC of 0.962. Exact SHAP attributions of the fused probability located the main source of missed phishing URLs in the UCI coding of a single predictor. The hosted application serves this model, displays the same attribution for each submitted URL, and scores and explains an extracted URL in about 0.1 s.
+
+Two directions for future work follow from these results. Retraining on contemporary data with a consistent extractor coding is the most direct route to closing the deployment gap observed on D4\_V. Incorporating a continual learning mechanism or a threat-intelligence feed would allow the pipeline to adapt to emerging attack patterns without full retraining, addressing the temporal limitation of static benchmark evaluation.
+
+\bmsubsection*{Author Contributions}
+\textbf{M.B.S.:} Conceptualization; Methodology; Software; Formal analysis; Investigation; Validation; Data curation; Writing -- original draft; Writing -- review \& editing.
+\textbf{S.I.N.:} Visualization; Data curation; Writing -- original draft.
+\textbf{A.T.:} Validation; Data curation; Writing -- original draft.
+\textbf{P.P.R.:} Validation; Data curation; Writing -- original draft.
+\textbf{M.D.H.:} Supervision; Writing -- review \& editing.
+\textbf{M.A.A.:} Supervision; Writing -- review \& editing.
+\textbf{T.S.:} Supervision; Project administration; Writing -- review \& editing.
+
+\bmsubsection*{Funding}
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\bmsubsection*{Conflicts of Interest}
+The authors declare that they have no conflicts of interest regarding the publication of this article.
+
+\bmsubsection*{Data Availability Statement}
+The UCI, Tan and Vrban\v{c}i\v{c} datasets are available from the repositories cited in Table~\ref{tab:dataset_info}. The D4\_V external validation dataset is available on Mendeley Data at \url{https://data.mendeley.com/datasets/2ctjcnm9kn/2} (\url{https://doi.org/10.17632/2ctjcnm9kn.2}). The supplementary archive contains the benchmark split membership, source checksums and held-out predictions used for the paired comparisons. The experiment code, notebooks and result files are available at \url{https://github.com/mbs57/dwgf-phishing-detection}. The Streamlit application code, its fitted models, fusion weights, cutoff and feature mapping are available at \url{https://github.com/mbs57/Phishing}, and the application is hosted at \url{https://phishing-app.streamlit.app/}.
+
+\bmsubsection*{Declaration of Generative AI and AI-Assisted Technologies}
+During the preparation of this work, the authors used Claude (Anthropic), a generative AI assistant, to help edit and restructure the manuscript text, format the manuscript in LaTeX, write and debug the evaluation, external-validation and figure-generation scripts, and cross-check reported values against the cited sources. The study design, the choice of methods and the interpretation of the results are the authors' own. The authors checked the reported numbers against the outputs generated by the code, reviewed and edited all AI-assisted text, and take full responsibility for the content of this article. No AI tool is listed as an author.
+
+\bibliography{ref}
+
+\bmsubsection*{Supporting Information}
+Additional supporting information can be found online in the Supporting Information section. Supporting Information S1 is a reproducibility archive containing row-level predictions, split assignments, model metrics, paired tests, convergence traces, a DWGF notebook, code and fit settings for the additional neural baselines, a script reproducing the D1\_U row-wise split check, and scripts and outputs for the D4\_V evaluation, SHAP attributions and latency measurements.
+
+\end{document}

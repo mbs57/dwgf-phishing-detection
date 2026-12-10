@@ -1,0 +1,326 @@
+\begin{thebibliography}{40}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[AAG IT Services()]{aagit2025phishingstats}
+AAG IT Services.
+\newblock The latest phishing statistics (updated {May} 2025), 2025.
+\newblock URL \url{https://aag-it.com/the-latest-phishing-statistics/}.
+\newblock Accessed: 2025-05-19.
+
+\bibitem[Sangfor Technologies()]{sangfor2025phishing}
+Sangfor Technologies.
+\newblock What is a phishing attack?, 2025.
+\newblock URL
+  \url{https://www.sangfor.com/blog/cybersecurity/what-is-phishing-attack}.
+\newblock Accessed: 2025-04-10.
+
+\bibitem[Timus Networks()]{timus2025phishing}
+Timus Networks.
+\newblock Fighting phishing attacks 101: Definition, methods, and more, 2025.
+\newblock URL
+  \url{https://www.timusnetworks.com/fighting-phishing-attacks-101-definition-methods-and}.
+\newblock Accessed: 2025-03-25.
+
+\bibitem[Check Point Software Technologies Ltd.()]{checkpoint2025phishing}
+Check Point Software Technologies Ltd.
+\newblock Phishing detection techniques, 2025.
+\newblock URL
+  \url{https://www.checkpoint.com/cyber-hub/threat-prevention/what-is-phishing/phishing-detection-techniques/}.
+\newblock Accessed: 2025-03-25.
+
+\bibitem[Hoxhunt()]{hoxhunt2024phishingtrends}
+Hoxhunt.
+\newblock Phishing trends report: Email, {SMS}, and vishing attacks on the
+  rise, 2024.
+\newblock URL \url{https://hoxhunt.com/guide/phishing-trends-report}.
+\newblock Accessed: 2025-05-16.
+
+\bibitem[Cox(2025)]{cox2025biggestphishing}
+Kate Cox.
+\newblock The 5 biggest phishing attacks of 2024, 2025.
+\newblock URL
+  \url{https://www.memcyco.com/the-5-biggest-phishing-attacks-of-2024/}.
+\newblock Accessed: 2025-05-16.
+
+\bibitem[Shuvo(2025)]{d4v2025}
+Mrinal~Basak Shuvo.
+\newblock {PhishBench-External}: Balanced phishing and legitimate {URL}
+  validation dataset, 2025.
+\newblock URL \url{https://data.mendeley.com/datasets/2ctjcnm9kn/2}.
+\newblock Dataset. \url{https://doi.org/10.17632/2ctjcnm9kn.2}.
+
+\bibitem[Aljammal et~al.(2023)Aljammal, Taamneh, Qawasmeh, and {Bani
+  Salameh}]{aljammal2023multiple}
+Ashraf~H. Aljammal, Salah Taamneh, Ahmad Qawasmeh, and Hani {Bani Salameh}.
+\newblock Machine learning based phishing attacks detection using multiple
+  datasets.
+\newblock \emph{International Journal of Interactive Mobile Technologies},
+  17\penalty0 (5):\penalty0 71--89, 2023.
+\newblock \doi{10.3991/ijim.v17i05.37575}.
+
+\bibitem[Alazaidah et~al.(2024)Alazaidah, Al-Shaikh, Almousa, Khafajeh, Samara,
+  Alzyoud, Al-Shanableh, and Almatarneh]{alazaidah2024website}
+Raed Alazaidah, Ala'a Al-Shaikh, Mohammad Almousa, Hayel Khafajeh, Ghassan
+  Samara, Mazen Alzyoud, Najah Al-Shanableh, and Sattam Almatarneh.
+\newblock Website phishing detection using machine learning techniques.
+\newblock \emph{Journal of Statistics Applications \& Probability},
+  13:\penalty0 119, 2024.
+\newblock \doi{10.18576/jsap/130108}.
+
+\bibitem[Bhowmik et~al.(2022)Bhowmik, Sohrawordi, Ali, and
+  Bhowmik]{bhowmik2022empirical}
+Pankaj Bhowmik, Md. Sohrawordi, U.~A. Md.~Ehsan Ali, and Pulak~Chandra Bhowmik.
+\newblock An empirical feature selection approach for phishing websites
+  prediction with machine learning.
+\newblock In \emph{Bangabandhu and Digital Bangladesh}, pages 173--188, Cham,
+  2022. Springer International Publishing.
+\newblock \doi{10.1007/978-3-031-17181-9_14}.
+
+\bibitem[Nayak et~al.(2025)Nayak, Muniyal, and Belavagi]{nayak2025enhancing}
+Ganesh~S. Nayak, Balachandra Muniyal, and Manjula~C. Belavagi.
+\newblock Enhancing phishing detection: A machine learning approach with
+  feature selection and deep learning models.
+\newblock \emph{IEEE Access}, 13:\penalty0 33308--33320, 2025.
+\newblock \doi{10.1109/ACCESS.2025.3543738}.
+
+\bibitem[Fajar et~al.(2024)Fajar, Yazid, and Budi]{fajar2024enhancing}
+Abdullah Fajar, Setiadi Yazid, and Indra Budi.
+\newblock Enhancing phishing detection through feature importance analysis and
+  explainable {AI}: A comparative study of {CatBoost}, {XGBoost}, and {EBM}
+  models, 2024.
+\newblock URL \url{https://arxiv.org/abs/2411.06860}.
+\newblock Preprint. arXiv:2411.06860 [cs.CR].
+
+\bibitem[Shafin(2025)]{shafin2025explainable}
+Sakib~Shahriar Shafin.
+\newblock An explainable feature selection framework for web phishing detection
+  with machine learning.
+\newblock \emph{Data Science and Management}, 8\penalty0 (2):\penalty0
+  127--136, 2025.
+\newblock \doi{10.1016/j.dsm.2024.08.004}.
+
+\bibitem[Alsuqayh et~al.(2025)Alsuqayh, Mirza, and
+  Alhogail]{alsuqayh2025phishing}
+Norah Alsuqayh, Abdulrahman Mirza, and Areej Alhogail.
+\newblock A phishing website detection system based on hybrid feature
+  engineering with {SHAP} explainable artificial intelligence technique.
+\newblock In \emph{Web Information Systems Engineering -- WISE 2024 PhD
+  Symposium, Demos and Workshops}, volume 15463 of \emph{Lecture Notes in
+  Computer Science}, pages 3--17, Singapore, 2025. Springer Nature Singapore.
+\newblock \doi{10.1007/978-981-96-1483-7_1}.
+
+\bibitem[Basit et~al.(2020)Basit, Zafar, Javed, and Jalil]{basit2020ensemble}
+A.~Basit, M.~Zafar, A.~R. Javed, and Z.~Jalil.
+\newblock A novel ensemble machine learning method to detect phishing attack.
+\newblock In \emph{2020 IEEE 23rd International Multitopic Conference (INMIC)},
+  pages 1--5. IEEE, 2020.
+\newblock \doi{10.1109/INMIC50486.2020.9318210}.
+
+\bibitem[Newaz et~al.(2024)Newaz, Haq, and Ahmed]{newaz2024sophisticated}
+Asif Newaz, Farhan~Shahriyar Haq, and Nadim Ahmed.
+\newblock A sophisticated framework for the accurate detection of phishing
+  websites, 2024.
+\newblock URL \url{https://arxiv.org/abs/2403.09735}.
+\newblock Preprint. arXiv:2403.09735 [cs.CR].
+
+\bibitem[Adeyemo et~al.(2021)Adeyemo, Balogun, Mojeed, Akande, and
+  Adewole]{adeyemo2021logistic}
+Victor~E. Adeyemo, Abdullateef~O. Balogun, Hammed~A. Mojeed, Noah~O. Akande,
+  and Kayode~S. Adewole.
+\newblock Ensemble-based logistic model trees for website phishing detection.
+\newblock In \emph{Advances in Cyber Security}, pages 627--641, Singapore,
+  2021. Springer Singapore.
+\newblock \doi{10.1007/978-981-33-6835-4_41}.
+
+\bibitem[Ramaiah et~al.(2024)Ramaiah, Chandrasekaran, Chand, Vasudevan,
+  Mohammad, Soon, Shambour, and Alshurideh]{ramaiah2024enhanced}
+Mangayarkarasi Ramaiah, Vanmathi Chandrasekaran, Vikash Chand, Asokan
+  Vasudevan, Suleiman~Ibrahim Mohammad, Eddie Eu~Hui Soon, Quasi Shambour, and
+  Muhammad~Turki Alshurideh.
+\newblock Enhanced phishing detection: An ensemble stacking model with
+  {DT-RFECV} and {SMOTE}.
+\newblock \emph{Applied Mathematics \& Information Sciences}, 18\penalty0
+  (6):\penalty0 1481--1493, 2024.
+\newblock \doi{10.18576/amis/180624}.
+
+\bibitem[Al-Sarem et~al.(2021)Al-Sarem, Saeed, Al-Mekhlafi, Mohammed,
+  Al-Hadhrami, Alshammari, Alreshidi, and Alshammari]{alsarem2021stacking}
+Mohammed Al-Sarem, Faisal Saeed, Zeyad~Ghaleb Al-Mekhlafi, Badiea~Abdulkarem
+  Mohammed, Tawfik Al-Hadhrami, Mohammad~T. Alshammari, Abdulrahman Alreshidi,
+  and Talal~Sarheed Alshammari.
+\newblock An optimized stacking ensemble model for phishing websites detection.
+\newblock \emph{Electronics}, 10\penalty0 (11):\penalty0 1285, 2021.
+\newblock \doi{10.3390/electronics10111285}.
+
+\bibitem[Ovi et~al.(2024)Ovi, Rahman, and Hossain]{zhang2024phishllm}
+Md~Sultanul~Islam Ovi, Md.~Hasibur Rahman, and Mohammad~Arif Hossain.
+\newblock {PhishGuard}: A multi-layered ensemble model for optimal phishing
+  website detection, 2024.
+\newblock URL \url{https://arxiv.org/abs/2409.19825}.
+\newblock Preprint. arXiv:2409.19825 [cs.CR].
+
+\bibitem[Uddin et~al.(2025)Uddin, Biswas, Rikta, Nur-A-Alam, and
+  Mostafiz]{uddin2025explainable}
+Khandaker Mohammad~Mohi Uddin, Nitish Biswas, Sarreha~Tasmin Rikta, Md.
+  Nur-A-Alam, and Rafid Mostafiz.
+\newblock Explainable machine learning for phishing site detection: A
+  high-efficiency approach using boosting models and {SHAP}.
+\newblock \emph{The Journal of Engineering}, 2025:\penalty0 e70110, 2025.
+\newblock \doi{10.1049/tje2.70110}.
+
+\bibitem[Abdul~Samad et~al.(2023)Abdul~Samad, Balasubaramanian, Al-Kaabi,
+  Sharma, Chowdhury, Mehbodniya, Webber, and Bostani]{samad2023finetuned}
+Saleem~Raja Abdul~Samad, Sundarvadivazhagan Balasubaramanian, Amna~Salim
+  Al-Kaabi, Bhisham Sharma, Subrata Chowdhury, Abolfazl Mehbodniya, Julian~L.
+  Webber, and Ali Bostani.
+\newblock Analysis of the performance impact of fine-tuned machine learning
+  model for phishing {URL} detection.
+\newblock \emph{Electronics}, 12\penalty0 (7):\penalty0 1642, 2023.
+\newblock \doi{10.3390/electronics12071642}.
+
+\bibitem[Onih(2024)]{onih2024phishing}
+Valentine Onih.
+\newblock Phishing detection using machine learning: A model development and
+  integration.
+\newblock \emph{International Journal of Scientific and Management Research},
+  7\penalty0 (4), 2024.
+\newblock \doi{10.37502/IJSMR.2024.7403}.
+
+\bibitem[Shuvo et~al.(2025)Shuvo, Talukder, Neela, Roy, Sultana, Hossain, Ali,
+  and Huh]{shuvo2025phishing}
+Mrinal~Basak Shuvo, Arjon Talukder, Sadia~Islam Neela, Prakriti~Paramarthi Roy,
+  Tangina Sultana, Md.~Delowar Hossain, Md.~Arshad Ali, and Eui-Nam Huh.
+\newblock Phishing detection using gradient-weighted ensemble with hybrid
+  sampling and weighted ensemble feature selection.
+\newblock \emph{International Journal of Computer Vision and Signal
+  Processing}, 15\penalty0 (1):\penalty0 120--129, 2025.
+\newblock ISSN 2186-1390.
+\newblock URL \url{https://cennser.org/IJCVSP/finalPaper/150115.pdf}.
+
+\bibitem[Almujahid et~al.(2024)Almujahid, Haq, and
+  Alshehri]{almujahid2024comparative}
+Noura~Fahad Almujahid, Mohd~Anul Haq, and Mohammed Alshehri.
+\newblock Comparative evaluation of machine learning algorithms for phishing
+  site detection.
+\newblock \emph{PeerJ Computer Science}, 10:\penalty0 e2131, 2024.
+\newblock \doi{10.7717/peerj-cs.2131}.
+
+\bibitem[Prasad and Chandra(2024)]{prasad2024phiusiil}
+Arvind Prasad and Shalini Chandra.
+\newblock {PhiUSIIL}: A diverse security profile empowered phishing {URL}
+  detection framework based on similarity index and incremental learning.
+\newblock \emph{Computers \& Security}, 136:\penalty0 103545, 2024.
+\newblock \doi{10.1016/j.cose.2023.103545}.
+
+\bibitem[Rachmani(2023)]{rachmani2023phishing}
+Asaf Rachmani.
+\newblock Detecting phishing attacks by machine learning.
+\newblock Master's thesis, The Academic College of Tel-Aviv, Yaffo, 2023.
+\newblock URL
+  \url{https://www.cs.mta.ac.il/msc/theses/Asaf_Rachmani/thesis.pdf}.
+
+\bibitem[Zamir et~al.(2020)Zamir, Khan, Iqbal, Yousaf, Aslam, Anjum, and
+  Hamdani]{zamir2020phishing}
+Ammara Zamir, Hikmat~Ullah Khan, Tassawar Iqbal, Nazish Yousaf, Farah Aslam,
+  Almas Anjum, and Maryam Hamdani.
+\newblock Phishing web site detection using diverse machine learning
+  algorithms.
+\newblock \emph{The Electronic Library}, 38\penalty0 (1):\penalty0 65--80,
+  2020.
+\newblock \doi{10.1108/EL-05-2019-0118}.
+
+\bibitem[Sarasjati et~al.(2022)Sarasjati, Putra, Nugroho, Handoko, and
+  Putra]{sarasjati2022comparative}
+W.~Sarasjati, A.~D. Putra, A.~R. Nugroho, A.~B. Handoko, and R.~I. Putra.
+\newblock Comparative study of classification algorithms for website phishing
+  detection on multiple datasets.
+\newblock In \emph{2022 International Seminar on Application for Technology of
+  Information and Communication (iSemantic)}, pages 448--452, Semarang,
+  Indonesia, 2022. IEEE.
+\newblock \doi{10.1109/iSemantic55962.2022.9920475}.
+
+\bibitem[Subasi and Kremic(2020)]{subasi2020adaboost}
+Abdulhamit Subasi and Emir Kremic.
+\newblock Comparison of adaboost with multiboosting for phishing website
+  detection.
+\newblock \emph{Procedia Computer Science}, 168:\penalty0 272--278, 2020.
+\newblock \doi{10.1016/j.procs.2020.02.251}.
+
+\bibitem[Mohammad and McCluskey(2012)]{mohammad2012phishing}
+R.~Mohammad and L.~McCluskey.
+\newblock Phishing websites, 2012.
+\newblock URL \url{https://archive.ics.uci.edu/dataset/327/phishing+websites}.
+\newblock Dataset. \url{https://doi.org/10.24432/C51W2X}.
+
+\bibitem[Tan(2018)]{tan2018phishing}
+Choon~Lin Tan.
+\newblock Phishing dataset for machine learning: Feature evaluation, 2018.
+\newblock URL \url{https://data.mendeley.com/datasets/h3cgnj8hft/1}.
+\newblock Dataset. \url{https://doi.org/10.17632/h3cgnj8hft.1}.
+
+\bibitem[Vrban{\v{c}}i{\v{c}}(2020)]{vrbancic2020dataset}
+Grega Vrban{\v{c}}i{\v{c}}.
+\newblock Phishing websites dataset, 2020.
+\newblock URL \url{https://data.mendeley.com/datasets/72ptz43s9v/1}.
+\newblock Dataset. \url{https://doi.org/10.17632/72ptz43s9v.1}.
+
+\bibitem[Guyon et~al.(2002)Guyon, Weston, Barnhill, and Vapnik]{guyon2002gene}
+Isabelle Guyon, Jason Weston, Stephen Barnhill, and Vladimir Vapnik.
+\newblock Gene selection for cancer classification using support vector
+  machines.
+\newblock \emph{Machine Learning}, 46\penalty0 (1--3):\penalty0 389--422, 2002.
+\newblock \doi{10.1023/A:1012487302797}.
+
+\bibitem[Wei and Sekiya(2022)]{wei2022feature}
+Yi~Wei and Yuji Sekiya.
+\newblock Feature selection approach for phishing detection based on machine
+  learning.
+\newblock In \emph{Proceedings of the International Conference on Applied
+  CyberSecurity (ACS) 2021}, pages 61--70, Cham, 2022. Springer International
+  Publishing.
+\newblock \doi{10.1007/978-3-030-95918-0_6}.
+
+\bibitem[Aslam et~al.(2024)Aslam, Aslam, Manzoor, Chen, and
+  Rasool]{aslam2024antiphishstack}
+Saba Aslam, Hafsa Aslam, Arslan Manzoor, Hui Chen, and Abdur Rasool.
+\newblock {AntiPhishStack}: {LSTM}-based stacked generalization model for
+  optimized phishing {URL} detection.
+\newblock \emph{Symmetry}, 16\penalty0 (2):\penalty0 248, 2024.
+\newblock \doi{10.3390/sym16020248}.
+
+\bibitem[Ahammad et~al.(2022)Ahammad, Kale, Upadhye, Pande, Babu, Dhumane, and
+  Bahadur]{ahammad2022phishing}
+SK~Hasane Ahammad, Sunil~D. Kale, Gopal~D. Upadhye, Sandeep~Dwarkanath Pande,
+  E.~Venkatesh Babu, Amol~V. Dhumane, and Dilip Kumar~Jang Bahadur.
+\newblock Phishing {URL} detection using machine learning methods.
+\newblock \emph{Advances in Engineering Software}, 173:\penalty0 103288, 2022.
+\newblock \doi{10.1016/j.advengsoft.2022.103288}.
+
+\bibitem[Winkler et~al.(2014)Winkler, Ridgway, Webster, Smith, and
+  Nichols]{winkler2014permutation}
+Anderson~M. Winkler, Gerard~R. Ridgway, Matthew~A. Webster, Stephen~M. Smith,
+  and Thomas~E. Nichols.
+\newblock Permutation inference for the general linear model.
+\newblock \emph{NeuroImage}, 92:\penalty0 381--397, 2014.
+\newblock \doi{10.1016/j.neuroimage.2014.01.060}.
+
+\bibitem[Holm(1979)]{holm1979simple}
+Sture Holm.
+\newblock A simple sequentially rejective multiple test procedure.
+\newblock \emph{Scandinavian Journal of Statistics}, 6\penalty0 (2):\penalty0
+  65--70, 1979.
+\newblock \doi{10.2307/4615733}.
+
+\bibitem[Akour et~al.(2021)Akour, Alnazzawi, Aburayya, Alfaisal, and
+  Salloum]{akour2021using}
+Iman Akour, Noha Alnazzawi, Ahmad Aburayya, Raghad Alfaisal, and Said Salloum.
+\newblock Using classical machine learning for phishing websites detection from
+  {URLs}.
+\newblock \emph{International Journal of Information and Decision Sciences},
+  24\penalty0 (S6):\penalty0 1--9, 2021.
+
+\end{thebibliography}
