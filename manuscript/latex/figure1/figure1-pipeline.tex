@@ -1,0 +1,151 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\setmainfont{Arial}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric,decorations.pathreplacing}
+\definecolor{cBlue}{HTML}{2424E0}
+\definecolor{cGreen}{HTML}{1E9A1E}
+\definecolor{cRed}{HTML}{D21E1E}
+\definecolor{cNavy}{HTML}{1C1C6E}
+\definecolor{cPurple}{HTML}{6E1C6E}
+\definecolor{cMaroon}{HTML}{9C1C5C}
+\definecolor{cOrange}{HTML}{D2862A}
+\definecolor{cDot}{HTML}{1E9BE0}
+\begin{document}
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\begin{tikzpicture}[
+  outer/.style={draw=#1, line width=1.6pt, rounded corners=14pt, fill=white},
+  ttl/.style={font=\bfseries\large, align=center},
+  sub/.style={draw=black, line width=1pt, rounded corners=4pt, fill=white, align=center,
+              font=\bfseries\small, inner sep=4pt, minimum height=0.75cm},
+  bsub/.style={sub, draw=cBlue},
+  osub/.style={sub, draw=cOrange},
+  rsub/.style={sub, draw=cRed},
+  dot/.style={circle, fill=cDot, draw=cDot!70!black, line width=0.6pt, minimum size=0.75cm, inner sep=0pt},
+  arr/.style={-{Stealth[length=6pt,width=5pt]}, line width=0.9pt},
+  darr/.style={arr, dashed},
+  lab/.style={font=\footnotesize\itshape, fill=white, inner sep=1.5pt, align=center},
+  brace/.style={decorate, decoration={brace, amplitude=5pt}, line width=0.9pt}
+]
+
+% =============== Row 1: data acquisition ===============
+\draw[outer=cBlue] (0,0) rectangle (5.8,-4.6);
+\node[cylinder, shape border rotate=90, draw=black, line width=1pt, aspect=0.22,
+      minimum width=2.0cm, minimum height=1.8cm, align=center, font=\bfseries\footnotesize]
+      (cyl) at (1.2,-1.4) {Phishing\\Data\\Acquisition};
+\node (web) at (1.2,-3.5) {\includegraphics[width=1.05cm]{ic_website.png}};
+\node[sub, text width=3.0cm, font=\bfseries\footnotesize] (d1) at (3.95,-0.75) {D1\_U (UCI)};
+\node[sub, text width=3.0cm, font=\bfseries\footnotesize] (d2) at (3.95,-1.7) {D2\_M1 (Tan)};
+\node[sub, text width=3.0cm, font=\bfseries\footnotesize] (d3) at (3.95,-2.65) {D3\_M2 (Vrban\v{c}i\v{c})};
+\node[sub, text width=3.0cm, font=\bfseries\footnotesize] (d4) at (3.95,-3.8) {D4\_V (external)};
+
+% =============== Row 1: preprocessing ===============
+\draw[outer=cGreen] (6.5,0) rectangle (14.6,-4.6);
+\node[ttl] at (10.55,-0.45) {Preprocessing};
+\node[sub, text width=3.6cm] (eda) at (8.75,-1.15) {EDA};
+\node[sub, text width=3.6cm] (cln) at (8.75,-2.0) {Data Cleaning};
+\node[sub, text width=3.6cm] (grp) at (8.75,-2.85) {Group identical vectors};
+\node[sub, text width=3.6cm] (cst) at (8.75,-3.75) {Remove constant columns};
+\node (gears) at (12.6,-1.75) {\includegraphics[width=2.0cm]{ic_gears.png}};
+\node[osub, text width=3.0cm, font=\bfseries\footnotesize] (ratio) at (12.6,-3.75) {Class ratio kept\\(no resampling)};
+\draw[arr] (5.8,-1.6) -- (6.5,-1.6);
+
+% =============== Row 1: split ===============
+\draw[outer=cNavy] (15.3,0) rectangle (22.6,-4.6);
+\node[ttl] at (18.95,-0.5) {Grouped Stratified Split};
+\node[sub, text width=6.2cm, font=\small] at (18.95,-1.75) {identical feature vectors never cross partitions};
+\node[sub, text width=6.2cm, font=\small] at (18.95,-2.85) {StratifiedGroupKFold, seed 347};
+\node[sub, text width=6.2cm, font=\small] at (18.95,-3.85) {$\approx$60\% / 10\% / 10\% / 20\%};
+\draw[arr] (14.6,-1.6) -- (15.3,-1.6);
+
+% =============== Row 2: partitions ===============
+\coordinate (busy) at (0,-5.25);
+\draw[line width=0.9pt] (18.95,-4.6) -- (18.95,-5.25);
+\draw[line width=0.9pt] (2.9,-5.25) -- (20.9,-5.25);
+\node[bsub, text width=3.6cm] (tr) at (2.9,-6.15) {Train};
+\node[bsub, text width=3.6cm] (se) at (8.6,-6.15) {Selection};
+\node[bsub, text width=3.6cm] (ca) at (14.7,-6.15) {Calibration};
+\node[bsub, text width=3.0cm, draw=cPurple] (te) at (20.9,-6.15) {Test (held out)};
+\foreach \n/\x in {tr/2.9, se/8.6, ca/14.7, te/20.9} \draw[arr] (\x,-5.25) -- (\n.north);
+
+% =============== Row 3: ML classifiers ===============
+\draw[outer=cGreen] (0,-7.2) rectangle (5.8,-11.6);
+\node[ttl] at (2.9,-7.65) {ML Classifiers};
+\node[sub, text width=1.8cm, font=\bfseries\large, minimum height=1.5cm] (trees) at (1.35,-8.85) {RFC\\XGBC\\LGBM};
+\node (brain) at (4.15,-8.85) {\includegraphics[width=2.4cm]{ic_brain.png}};
+\node[sub, text width=5.2cm, font=\bfseries\footnotesize] (bl) at (2.9,-10.9)
+     {Baselines: CatBoost, MLP, TabNet, CNN--LSTM\\(neural inputs standardised)};
+\node[font=\footnotesize\itshape, align=center] at (2.9,-10.05) {trees use all varying predictors};
+\draw[arr] (tr) -- (2.9,-7.2);
+
+% =============== Row 3: configuration selection ===============
+\draw[outer=cNavy] (6.4,-7.2) rectangle (10.8,-11.6);
+\node[ttl] at (8.6,-7.85) {Configuration\\[-1pt]Selection};
+\node (cfgic) at (8.6,-9.3) {\includegraphics[width=1.6cm]{ic_config.png}};
+\node[sub, text width=3.6cm] (ll) at (8.6,-10.6) {Held-out log loss\\{\footnotesize two candidates per family}};
+\draw[arr] (se) -- (8.6,-7.2);
+\draw[arr] (5.8,-9.0) -- (6.4,-9.0);
+
+% =============== Row 3-4: DWGF ===============
+\draw[outer=cMaroon] (11.3,-7.2) rectangle (18.1,-14.7);
+\node[sub, font=\bfseries\large, minimum width=2.2cm] at (14.7,-7.85) {DWGF};
+\node[sub, text width=2.6cm, font=\bfseries\footnotesize] (pij) at (12.85,-9.2) {Calibration\\probabilities $p_{ij}$};
+\node[sub, text width=2.6cm, font=\bfseries\footnotesize] (fin) at (16.55,-9.2) {Final ensemble\\{\footnotesize frozen $w^\ast$, $\tau^\ast$}};
+\node[sub, text width=2.6cm, font=\bfseries\footnotesize] (ini) at (12.85,-10.75) {Weight initialization\\\mbox{$u=(1/3,1/3,1/3)$}};
+\node[dot] (jd) at (14.7,-12.1) {};
+\node[sub, text width=2.6cm, font=\bfseries\footnotesize] (thr) at (16.55,-10.75) {Decision threshold\\range 0.20 to 0.80};
+\node[sub, text width=4.6cm, font=\bfseries\footnotesize] (slsqp) at (14.7,-13.75)
+     {SLSQP, analytic gradient\\\mbox{$w_j\ge0.05$, $\sum_j w_j=1$}\\\mbox{min LogLoss $+\,\lambda\lVert w-u\rVert^2$}};
+\draw[arr] (pij) -- (ini);
+\draw[arr] (ini.south) |- (slsqp.west);
+\draw[arr] (slsqp.north -| jd) -- (jd);
+\draw[arr] (pij.east) -| (jd.north);
+\draw[arr] (jd.east) -| (thr.south);
+\draw[arr] (thr) -- (fin);
+\draw[arr] (ca) -- (14.7,-7.2);
+\draw[arr] (10.8,-9.2) -- (pij.west);
+
+% =============== Row 3: evaluation ===============
+\node[dot] (je) at (20.9,-7.75) {};
+\draw[arr] (te) -- (je);
+\draw[arr] (fin.east) -- (18.3,-9.2) -- (18.3,-7.75) -- node[lab, above=3pt] {frozen} (je.west);
+\draw[outer=cPurple] (18.6,-8.6) rectangle (23.2,-13.6);
+\node[ttl] at (20.9,-9.05) {Evaluation Metrics};
+\node[sub, text width=1.65cm] at (19.85,-9.9) {Precision};
+\node[sub, text width=1.65cm] at (21.95,-9.9) {Recall};
+\node[sub, text width=1.65cm] at (19.85,-10.85) {F1 Score};
+\node[sub, text width=1.65cm] at (21.95,-10.85) {Accuracy};
+\node[sub, text width=3.9cm, font=\bfseries\footnotesize] at (20.9,-11.95) {Statistical tests (Holm),\\bootstrap CIs, ROC / PR};
+\node[font=\footnotesize\itshape, align=center] at (20.9,-13.05) {test rows used only here};
+\draw[arr] (je) -- (20.9,-8.6);
+
+% =============== Row 4: feature selection (training only) ===============
+\draw[outer=cRed] (0,-12.3) rectangle (10.8,-16.9);
+\node (fun) at (0.95,-13.2) {\includegraphics[width=1.0cm]{ic_funnel.png}};
+\node[ttl] at (5.9,-12.8) {Feature Selection (training rows only)};
+\node[sub, text width=6.8cm, font=\bfseries\footnotesize] (vote) at (5.3,-13.65) {BER: keep if $\ge$ 2 of 3 votes, \mbox{$S(f)\ge2/3$}};
+\node[bsub, text width=2.2cm, font=\bfseries\footnotesize] (wm) at (1.55,-14.75) {Wrapper Method};
+\node[bsub, text width=2.2cm, font=\bfseries\footnotesize] (rm) at (4.15,-14.75) {Recursive Method};
+\node[bsub, text width=2.2cm, font=\bfseries\footnotesize] (em) at (6.75,-14.75) {Embedded Method};
+\node[sub, text width=2.2cm, font=\bfseries\footnotesize] at (1.55,-16.1) {Boruta-style shadow (1/3)};
+\node[sub, text width=2.2cm, font=\bfseries\footnotesize] at (4.15,-16.1) {RFECV (1/3)};
+\node[sub, text width=2.2cm, font=\bfseries\footnotesize] at (6.75,-16.1) {ElasticNet (1/3)};
+\foreach \x in {1.55,4.15,6.75} \draw[brace] (\x+1.0,-15.25) -- (\x-1.0,-15.25);
+\node[rsub, text width=1.8cm, font=\bfseries\scriptsize] (red) at (9.45,-15.4) {Refit on retained predictors; weights and $\tau$ relearned};
+\draw[arr] (tr.west) -- (-0.45,-6.15) |- (0,-13.7);
+% reduced branch relearns weights and threshold
+\draw[darr] (red.north) |- (11.3,-12.0);
+
+% =============== Row 5: interpretable real-time ===============
+\draw[outer=cGreen] (11.3,-15.2) rectangle (23.2,-18.8);
+\node[ttl] at (17.25,-15.65) {Interpretable Real-Time};
+\node[sub, text width=3.3cm, font=\bfseries\footnotesize] (dep) at (13.35,-16.95) {Deployment-aligned DWGF\\24 shared UCI predictors\\cutoff 0.53};
+\node[sub, text width=2.6cm, font=\bfseries\footnotesize] (d4v) at (17.0,-16.95) {D4\_V external test\\1,000 URLs, label-free alignment};
+\node (st) at (19.6,-16.95) {\includegraphics[width=1.25cm]{ic_streamlit.png}};
+\node[align=left, font=\bfseries\small] at (21.7,-16.95) {Streamlit\\Exact SHAP\\PDF report};
+\node[font=\footnotesize\itshape] at (17.25,-18.35) {same procedure as above, refitted on the predictors the URL extractor measures};
+\draw[arr] (dep) -- (d4v);
+\draw[arr] (d4v) -- (st);
+\draw[darr] (14.7,-14.7) -- (14.7,-15.2);
+\end{tikzpicture}
+\end{document}
