@@ -12,7 +12,7 @@ The deployed Streamlit application and its code live in a separate repository: [
 - **DWGF (Dynamic Weighted Gradient Fusion):** a constrained, regularized log-loss mixture of random forest, XGBoost and LightGBM probabilities, solved with SLSQP and an analytic gradient, with a calibration-selected decision threshold.
 - **BER-style hybrid feature selection:** a two-of-three vote of a shadow-feature test, ElasticNet and RFECV under grouped cross-validation.
 - **Grouped evaluation:** rows with identical feature vectors are kept in the same partition on the UCI, Tan and Vrbančič full benchmarks; comparisons use paired tests with Holm correction.
-- **External validation:** the recorded feature vectors of 1,000 contemporary URLs (D4_V) scored by a deployment-aligned DWGF after a label-free feature alignment, with TreeSHAP attributions of the fused probability. D4_V was recorded with earlier extraction code, so it is not an end-to-end test of the live extractor.
+- **External validation:** the recorded feature vectors of 1,000 contemporary URLs (D4_V) scored by a deployment-aligned DWGF after a label-free feature alignment, with TreeSHAP attributions of the fused probability. D4_V was coded at collection time with the full UCI feature rules (Mohammad et al.), which include a suspicious level (0) for SSL state and URL of Anchor; the released app extractor returns only 1 or −1 for these two, so D4_V is not an end-to-end test of the live extractor.
 
 ## Repository layout
 
