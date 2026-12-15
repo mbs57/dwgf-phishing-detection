@@ -1,0 +1,1 @@
+[{"model": "CNN-LSTM", "epoch": 50, "threshold": 0.7}, {"model": "TabNet", "epoch": 38, "threshold": 0.66}]

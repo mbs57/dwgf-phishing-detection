@@ -1,0 +1,70 @@
+{
+ "benchmark": {
+  "test_accuracy": 0.9425858951175407,
+  "weights": [
+   0.05,
+   0.431,
+   0.519
+  ],
+  "cutoff": 0.49,
+  "shap_seconds_1000_rows": 109.0,
+  "additivity_max_abs_error": 1.1495028440222654e-07,
+  "mean_abs_shap_top10": {
+   "SSLfinal_State": 0.1616,
+   "URL_of_Anchor": 0.1595,
+   "Prefix_Suffix": 0.0413,
+   "web_traffic": 0.0348,
+   "Links_in_tags": 0.0332,
+   "having_Sub_Domain": 0.0332,
+   "SFH": 0.0222,
+   "having_IP_Address": 0.0214,
+   "Links_pointing_to_page": 0.0199,
+   "DNSRecord": 0.0161
+  }
+ },
+ "aligned": {
+  "uci_test_accuracy": 0.9353526220614828,
+  "d4v_accuracy": 0.78,
+  "weights": [
+   0.05,
+   0.719,
+   0.231
+  ],
+  "cutoff": 0.53,
+  "d4v_additivity_max_abs_error": 1.2341247912495135e-07,
+  "d4v_mean_abs_shap_top8": {
+   "Prefix_Suffix": 0.2646,
+   "URL_of_Anchor": 0.2151,
+   "SSLfinal_State": 0.1689,
+   "having_Sub_Domain": 0.05,
+   "double_slash_redirecting": 0.0439,
+   "Shortining_Service": 0.0308,
+   "URL_Length": 0.0305,
+   "Links_in_tags": 0.0211
+  },
+  "missed_phishing_mean_shap_most_negative": {
+   "Prefix_Suffix": -0.3463,
+   "URL_of_Anchor": -0.1727,
+   "having_Sub_Domain": -0.0554,
+   "Shortining_Service": -0.0364,
+   "HTTPS_token": -0.0209
+  }
+ },
+ "latency_scoring": {
+  "median_ms": 25.0,
+  "p95_ms": 26.3,
+  "max_ms": 90.4,
+  "n": 1000
+ },
+ "latency_shap_explanation": {
+  "median_ms": 74.6,
+  "p95_ms": 84.0,
+  "max_ms": 91.0,
+  "n": 200
+ },
+ "waterfall_url": {
+  "row": 279,
+  "url": "https://wwwpiinnn.pages.dev/",
+  "score": 0.85639889266919
+ }
+}
